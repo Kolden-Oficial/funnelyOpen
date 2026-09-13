@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Funnely — planeje o funil com o cliente</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Aplica o tema antes do primeiro paint, pra não piscar tema errado.
+      (function () {
+        var choice = localStorage.getItem("funnely.theme") || "system";
+        var light = choice === "light" || (choice === "system" && matchMedia("(prefers-color-scheme: light)").matches);
+        var effective = light ? "light" : "dark";
+        document.documentElement.dataset.theme = effective;
+        document.documentElement.style.colorScheme = effective;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

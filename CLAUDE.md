@@ -1,0 +1,51 @@
+# Funnely — contexto do projeto
+
+Ferramenta de canvas pra desenhar o fluxo de um funil de marketing junto
+com o cliente numa call. Réplica fiel da camada "Map" do Funnelytics — as
+3 abas (Sources/Pages/Actions) da paleta — sem forecast nem analytics. Uso
+pessoal, sem multi-usuário, com uma porta pra automação: um server MCP
+(`mcp/server.ts`) deixa um agente criar/editar funil direto, via uma pasta
+em disco compartilhada com o app.
+
+Ver `ARCHITECTURE.md` pra stack e decisões. Ver `MEMORY.md` pra estado
+atual do projeto.
+
+## Glossário do domínio
+
+- **Board** — um funil desenhado (um `FunnelBoard`). Dá pra ter vários,
+  um por cliente/campanha.
+- **Category** — uma das 3 abas da paleta: `source` (de onde vem o
+  tráfego), `page` (uma página do funil) ou `action` (evento de conversão).
+- **Catalog item** — uma entrada do catálogo (`src/components/nodes/catalog.ts`),
+  identificada por `category` + `id` (ex: `source`/`facebook-ad`). Cada
+  categoria tem seu próprio visual: source = círculo com logo, page =
+  miniatura de navegador, action = losango colorido.
+- **Step / etapa** — um nó no canvas (`StepNode`). Guarda `category` +
+  `itemId` (aponta pro catálogo) + `label`/`notes`/`url` (editáveis, o
+  `label` começa igual ao do catálogo mas pode mudar).
+- **Edge / conexão** — a seta entre duas etapas, indica a ordem do fluxo.
+
+## Decisões cravadas (não reabrir sem motivo novo)
+
+- Sem backend/DB/auth pro uso normal do app — ver `ARCHITECTURE.md` seção
+  "O que NÃO tem". A sincronização com agente via MCP usa arquivo em disco
+  (File System Access API), não uma API de rede — continua sem servidor.
+- CSS puro com custom properties em `globals.css`, não Tailwind — app
+  pequeno, tokens em `:root` já dão o controle de dark/editorial que o
+  padrão pede.
+- Seleção de nó no canvas é *sempre* lida da store (`selectedNodeId`),
+  nunca do estado interno `selected` do React Flow — os dois divergem
+  (React Flow tem seleção própria por clique) e isso já causou um bug real
+  (anel de seleção não batendo com o Inspector).
+- `tsconfig.app.json`/`tsconfig.node.json` precisam de `noEmit: true`
+  mesmo sendo `composite: true` — sem isso, `tsc -b` (rodado no build e no
+  pre-commit) esparrama `.js`/`.d.ts` compilado dentro de `src/`.
+- Ícone de marca: `@icons-pack/react-simple-icons` primeiro (~20 marcas,
+  ícone mono cor tintável). Pra quem não tem lá (LinkedIn, Salesforce,
+  Slack, Amazon — removidos do pacote por política de marca), path SVG
+  vendorizado em `brandIcons.tsx`, **nunca** uma lib de resolução dinâmica
+  tipo `@edusites/icons` — já jogou 2.4MB mortos no bundle uma vez (ver
+  `[[MEMORY]]`). Sem logo real disponível, ícone lucide genérico + cor da
+  marca (ainda dá pra reconhecer pela cor).
+- `mcp/catalogIds.ts` é uma cópia derivada (só dado, sem ícone) do catálogo
+  da app — regenerar se o catálogo mudar (ver `[[MEMORY]]`).

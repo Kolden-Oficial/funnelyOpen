@@ -1,0 +1,255 @@
+import {
+  applyEdgeChanges,
+  applyNodeChanges,
+  type Connection,
+  type Edge,
+  type EdgeChange,
+  type NodeChange,
+  type Viewport,
+} from "@xyflow/react";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import { makeId } from "../lib/id";
+import { findCatalogItem, type NodeCategory } from "../components/nodes/catalog";
+import type { FunnelBoard, FunnelFile, StepNode } from "../types/funnel";
+
+function emptyBoard(name: string): FunnelBoard {
+  const now = new Date().toISOString();
+  return {
+    id: makeId(),
+    name,
+    createdAt: now,
+    updatedAt: now,
+    nodes: [],
+    edges: [],
+    viewport: null,
+  };
+}
+
+function makeNode(
+  category: NodeCategory,
+  itemId: string,
+  position: { x: number; y: number },
+): StepNode {
+  const item = findCatalogItem(category, itemId);
+  return {
+    id: makeId(),
+    type: "step",
+    position,
+    data: { category, itemId, label: item?.label ?? "Etapa", notes: "", url: "" },
+  };
+}
+
+interface FunnelStore {
+  boards: FunnelBoard[];
+  currentBoardId: string;
+  selectedNodeId: string | null;
+
+  currentBoard: () => FunnelBoard;
+
+  createBoard: (name: string) => void;
+  renameBoard: (id: string, name: string) => void;
+  deleteBoard: (id: string) => void;
+  duplicateBoard: (id: string) => void;
+  selectBoard: (id: string) => void;
+
+  addNode: (
+    category: NodeCategory,
+    itemId: string,
+    position: { x: number; y: number },
+  ) => void;
+  updateNodeData: (id: string, patch: Partial<StepNode["data"]>) => void;
+  selectNode: (id: string | null) => void;
+
+  onNodesChange: (changes: NodeChange<StepNode>[]) => void;
+  onEdgesChange: (changes: EdgeChange[]) => void;
+  onConnect: (connection: Connection) => void;
+  setViewport: (viewport: Viewport) => void;
+
+  exportBoard: (id: string) => FunnelFile;
+  importBoard: (file: FunnelFile) => void;
+}
+
+const INITIAL_BOARD = emptyBoard("Funil sem título");
+
+export const useFunnelStore = create<FunnelStore>()(
+  persist(
+    (set, get) => ({
+      boards: [INITIAL_BOARD],
+      currentBoardId: INITIAL_BOARD.id,
+      selectedNodeId: null,
+
+      currentBoard: () => {
+        const { boards, currentBoardId } = get();
+        const board = boards.find((b) => b.id === currentBoardId);
+        // Nunca deve faltar: se sumiu (board deletado), cai no primeiro disponível.
+        return board ?? boards[0]!;
+      },
+
+      createBoard: (name) => {
+        const board = emptyBoard(name || "Funil sem título");
+        set((s) => ({ boards: [...s.boards, board], currentBoardId: board.id }));
+      },
+
+      renameBoard: (id, name) => {
+        set((s) => ({
+          boards: s.boards.map((b) =>
+            b.id === id
+              ? { ...b, name, updatedAt: new Date().toISOString() }
+              : b,
+          ),
+        }));
+      },
+
+      deleteBoard: (id) => {
+        set((s) => {
+          const boards = s.boards.filter((b) => b.id !== id);
+          const survivors = boards.length > 0 ? boards : [emptyBoard("Funil sem título")];
+          const currentBoardId =
+            s.currentBoardId === id ? survivors[0]!.id : s.currentBoardId;
+          return { boards: survivors, currentBoardId };
+        });
+      },
+
+      duplicateBoard: (id) => {
+        set((s) => {
+          const source = s.boards.find((b) => b.id === id);
+          if (!source) return s;
+          const now = new Date().toISOString();
+          const idMap = new Map(source.nodes.map((n) => [n.id, makeId()]));
+          const copy: FunnelBoard = {
+            ...source,
+            id: makeId(),
+            name: `${source.name} (cópia)`,
+            createdAt: now,
+            updatedAt: now,
+            nodes: source.nodes.map((n) => ({ ...n, id: idMap.get(n.id)! })),
+            edges: source.edges.map((e) => ({
+              ...e,
+              id: makeId(),
+              source: idMap.get(e.source) ?? e.source,
+              target: idMap.get(e.target) ?? e.target,
+            })),
+          };
+          return { boards: [...s.boards, copy], currentBoardId: copy.id };
+        });
+      },
+
+      selectBoard: (id) => set({ currentBoardId: id, selectedNodeId: null }),
+
+      addNode: (category, itemId, position) => {
+        const node = makeNode(category, itemId, position);
+        set((s) => ({
+          boards: s.boards.map((b) =>
+            b.id === s.currentBoardId
+              ? { ...b, nodes: [...b.nodes, node], updatedAt: new Date().toISOString() }
+              : b,
+          ),
+          selectedNodeId: node.id,
+        }));
+      },
+
+      updateNodeData: (id, patch) => {
+        set((s) => ({
+          boards: s.boards.map((b) =>
+            b.id === s.currentBoardId
+              ? {
+                  ...b,
+                  updatedAt: new Date().toISOString(),
+                  nodes: b.nodes.map((n) =>
+                    n.id === id ? { ...n, data: { ...n.data, ...patch } } : n,
+                  ),
+                }
+              : b,
+          ),
+        }));
+      },
+
+      selectNode: (id) => set({ selectedNodeId: id }),
+
+      onNodesChange: (changes) => {
+        set((s) => {
+          const removedIds = new Set(
+            changes.filter((c) => c.type === "remove").map((c) => c.id),
+          );
+          return {
+            selectedNodeId: removedIds.has(s.selectedNodeId ?? "")
+              ? null
+              : s.selectedNodeId,
+            boards: s.boards.map((b) =>
+              b.id === s.currentBoardId
+                ? {
+                    ...b,
+                    updatedAt: new Date().toISOString(),
+                    nodes: applyNodeChanges(changes, b.nodes),
+                    edges:
+                      removedIds.size > 0
+                        ? b.edges.filter(
+                            (e) => !removedIds.has(e.source) && !removedIds.has(e.target),
+                          )
+                        : b.edges,
+                  }
+                : b,
+            ),
+          };
+        });
+      },
+
+      onEdgesChange: (changes) => {
+        set((s) => ({
+          boards: s.boards.map((b) =>
+            b.id === s.currentBoardId
+              ? { ...b, edges: applyEdgeChanges(changes, b.edges) }
+              : b,
+          ),
+        }));
+      },
+
+      onConnect: (connection) => {
+        if (!connection.source || !connection.target) return;
+        const edge: Edge = {
+          id: makeId(),
+          source: connection.source,
+          target: connection.target,
+          sourceHandle: connection.sourceHandle,
+          targetHandle: connection.targetHandle,
+        };
+        set((s) => ({
+          boards: s.boards.map((b) =>
+            b.id === s.currentBoardId
+              ? { ...b, edges: [...b.edges, edge], updatedAt: new Date().toISOString() }
+              : b,
+          ),
+        }));
+      },
+
+      setViewport: (viewport) => {
+        set((s) => ({
+          boards: s.boards.map((b) =>
+            b.id === s.currentBoardId ? { ...b, viewport } : b,
+          ),
+        }));
+      },
+
+      exportBoard: (id) => {
+        const board = get().boards.find((b) => b.id === id) ?? get().currentBoard();
+        return { format: "funnely-board", version: 1, board };
+      },
+
+      importBoard: (file) => {
+        const now = new Date().toISOString();
+        const board: FunnelBoard = {
+          ...file.board,
+          id: makeId(),
+          createdAt: now,
+          updatedAt: now,
+        };
+        set((s) => ({ boards: [...s.boards, board], currentBoardId: board.id }));
+      },
+    }),
+    {
+      name: "funnely.boards.v1",
+      partialize: (s) => ({ boards: s.boards, currentBoardId: s.currentBoardId }),
+    },
+  ),
+);
