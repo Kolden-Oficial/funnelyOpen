@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { isTauri } from "@tauri-apps/api/core";
 import { useFunnelStore } from "../store/funnelStore";
 import type { FunnelBoard } from "../types/funnel";
 import {
+  folderLabel,
   hasReadWritePermission,
   isFolderSyncSupported,
   pickFolder,
@@ -10,6 +12,7 @@ import {
   restoreFolder,
   forgetFolder as forgetFolderHandle,
   writeBoardToFolder,
+  type FolderHandle,
 } from "../lib/folderSync";
 
 export type FolderSyncStatus = "unsupported" | "disconnected" | "needs-permission" | "connected";
@@ -26,7 +29,7 @@ export function useFolderSync() {
     isFolderSyncSupported() ? "disconnected" : "unsupported",
   );
   const [folderName, setFolderName] = useState<string | null>(null);
-  const handleRef = useRef<FileSystemDirectoryHandle | null>(null);
+  const handleRef = useRef<FolderHandle | null>(null);
   // Último updatedAt que a gente leu/escreveu por board — evita reescrever
   // ou reimportar em loop o que acabamos de sincronizar.
   const syncedAtRef = useRef<Map<string, string>>(new Map());
@@ -44,7 +47,7 @@ export function useFolderSync() {
   }, []);
 
   const initialSync = useCallback(
-    async (handle: FileSystemDirectoryHandle) => {
+    async (handle: FolderHandle) => {
       const diskBoards = await readBoardsFromFolder(handle);
       trackedIdsRef.current = new Set(diskBoards.map((b) => b.id));
       for (const b of diskBoards) syncedAtRef.current.set(b.id, b.updatedAt);
@@ -63,11 +66,21 @@ export function useFolderSync() {
     [mergeIntoStore],
   );
 
-  const poll = useCallback(async (handle: FileSystemDirectoryHandle) => {
+  const poll = useCallback(async (handle: FolderHandle) => {
     const diskBoards = await readBoardsFromFolder(handle);
     const diskIds = new Set(diskBoards.map((b) => b.id));
+
+    // Board que o agente criou agora (não veio de nenhuma sincronização
+    // anterior) — troca pra ele, pra aparecer na tela sem o usuário caçar
+    // no dropdown.
+    const newlyCreated = diskBoards.filter((b) => !trackedIdsRef.current.has(b.id));
+
     mergeIntoStore(diskBoards);
     for (const b of diskBoards) syncedAtRef.current.set(b.id, b.updatedAt);
+
+    if (newlyCreated.length > 0) {
+      useFunnelStore.setState({ currentBoardId: newlyCreated[newlyCreated.length - 1]!.id });
+    }
 
     // Arquivo sumiu (apagado por outro processo) — some do app também.
     const goneIds = [...trackedIdsRef.current].filter((id) => !diskIds.has(id));
@@ -99,7 +112,7 @@ export function useFolderSync() {
       const handle = await restoreFolder();
       if (!handle) return;
       handleRef.current = handle;
-      setFolderName(handle.name);
+      setFolderName(folderLabel(handle));
       const ok = await hasReadWritePermission(handle);
       setStatus(ok ? "connected" : "needs-permission");
       if (ok) await initialSync(handle);
@@ -114,14 +127,14 @@ export function useFolderSync() {
   }, [status, poll]);
 
   async function connect() {
-    let handle: FileSystemDirectoryHandle;
+    let handle: FolderHandle;
     try {
       handle = await pickFolder();
     } catch {
       return; // usuário cancelou o picker — nada a fazer
     }
     handleRef.current = handle;
-    setFolderName(handle.name);
+    setFolderName(folderLabel(handle));
     setStatus("connected");
     await initialSync(handle);
   }
@@ -144,5 +157,5 @@ export function useFolderSync() {
     setStatus(isFolderSyncSupported() ? "disconnected" : "unsupported");
   }
 
-  return { status, folderName, connect, reconnect, disconnect };
+  return { status, folderName, connect, reconnect, disconnect, isDesktop: isTauri() };
 }

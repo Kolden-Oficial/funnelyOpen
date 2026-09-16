@@ -49,3 +49,14 @@ atual do projeto.
   marca (ainda dá pra reconhecer pela cor).
 - `mcp/catalogIds.ts` é uma cópia derivada (só dado, sem ícone) do catálogo
   da app — regenerar se o catálogo mudar (ver `[[MEMORY]]`).
+
+<!-- BEGIN:orca-agent-rules -->
+## Documentação obrigatória (Linear + GitHub Issues)
+
+Todo trabalho relevante (feature, bugfix, decisão de arquitetura) precisa ficar rastreável — nunca só no chat.
+
+- **Linear**: se a tarefa tem ticket linkado, lê o contexto (`orca linear issue --current --full --json`), comenta o progresso (`orca linear comment add --current --body-file -`) e move o status ao terminar (`orca linear status set --current --to <state>`). Trabalho relevante sem ticket — cria um (`orca linear create --title "..." --team <key>`).
+- **GitHub Issues**: abre ou atualiza uma Issue no repo (`gh issue create` / `gh issue comment`) descrevendo o que mudou e por quê, linkando o PR/commit correspondente.
+- PR/merge sem Issue e sem ticket do Linear atualizados = trabalho não documentado. Não pula essa etapa.
+- Ao criar worktree pra essa tarefa, prefere linkar na criação: `orca worktree create --linear-issue <id|url> --issue <n> ...` em vez de linkar depois.
+<!-- END:orca-agent-rules -->

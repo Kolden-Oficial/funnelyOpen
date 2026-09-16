@@ -74,4 +74,19 @@ describe("funnelStore", () => {
     const board = useFunnelStore.getState().currentBoard();
     expect(board.nodes[0]!.data.label).toBe("Etapa");
   });
+
+  it("duplicates a node with a fresh id and an offset position", () => {
+    const { addNode, duplicateNode } = useFunnelStore.getState();
+    addNode("action", "purchase", { x: 50, y: 60 });
+    const original = useFunnelStore.getState().currentBoard().nodes[0]!;
+
+    duplicateNode(original.id);
+
+    const board = useFunnelStore.getState().currentBoard();
+    expect(board.nodes).toHaveLength(2);
+    const copy = board.nodes.find((n) => n.id !== original.id)!;
+    expect(copy.data).toEqual(original.data);
+    expect(copy.position).toEqual({ x: 82, y: 92 });
+    expect(useFunnelStore.getState().selectedNodeId).toBe(copy.id);
+  });
 });

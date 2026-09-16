@@ -2,11 +2,44 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
-> Nota: o repositório tem só o commit inicial vazio (`Initial commit`,
-> 2026-09-13). Tudo abaixo existe na árvore de trabalho mas ainda não foi
-> commitado — por isso está todo em `[Unreleased]`, sem tag de versão.
+> Nota: projeto ainda sem tag de versão — tudo fica em `[Unreleased]` até a
+> primeira release formal.
 
 ## [Unreleased]
+
+### Added
+
+- Tela de início (Home) — galeria de todos os funis em cards (nome, nº de
+  etapas, "atualizado há X"), ordenada por mais recente. Substitui o
+  dropdown de troca de funil na toolbar; "Novo funil", duplicar e excluir
+  passaram pra cá, junto com "Conectar agente" e "Importar" (são ações da
+  lista toda, não de um funil aberto).
+- Undo/redo (`Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z`) sobre o conteúdo dos boards,
+  com botões na toolbar — pan/zoom e troca de board não entram no histórico.
+- Atalhos de teclado: `Delete`/`Backspace` remove a etapa ou conexão
+  selecionada, `Cmd/Ctrl+D` duplica a etapa selecionada.
+- Excluir conexão — clicar numa seta seleciona (realce azul) e
+  Delete/Backspace ou o botão "Remover conexão" no painel lateral apaga.
+- Botão **Organizar** no canvas — reorganiza as etapas automaticamente em
+  camadas (fontes → páginas → ações), layout próprio em camadas com uma
+  passada de baricentro pra reduzir cruzamento de linha (sem dependência
+  nova tipo dagre).
+- Seletor de tema claro/escuro/sistema na toolbar, aplicado antes do
+  primeiro paint (sem flash), tokens seguindo o modo Sistema/App do design
+  system Bora Automatizar.
+- Scaffold de app desktop (Tauri 2, `src-tauri/`) mirando macOS/Windows/
+  Linux — troca a sincronização por File System Access API (picker por
+  aba/origem) por acesso nativo direto a `~/.funnely/boards`, sem picker,
+  sempre conectado. **Ainda não compilado/testado** — bloqueado por espaço
+  em disco na máquina de dev; config revisada mas sem build verificado em
+  nenhuma plataforma ainda.
+
+### Fixed
+
+- `updatedAt` de um board não deveria mudar só por abrir/selecionar —
+  eventos internos do React Flow (`dimensions`, `select`) estavam contando
+  como edição, o que fazia a ordenação "mais recente" da Home ficar errada
+  só de olhar pro funil.
 
 ### Added
 

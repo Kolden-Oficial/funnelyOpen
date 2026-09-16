@@ -1,5 +1,34 @@
 # MEMORY
 
+## Estado atual (2026-09-16)
+
+Home screen (galeria de funis, ordenada por mais recente) virou a tela de
+entrada — substituiu o dropdown de troca de board na toolbar. Novo/Duplicar/
+Excluir/Conectar agente/Importar moraram pra lá (são ação sobre a lista, não
+sobre um funil aberto). Toolbar agora só tem: voltar pra Home, nome do
+board, undo/redo, export JSON/PNG, tema.
+
+Undo/redo (zundo) sobre o conteúdo dos boards — pan/zoom e troca de board
+ficam fora do histórico de propósito (ver `setViewport` no store, usa
+`temporal().pause()/resume()`). Atalhos: Delete/Backspace remove nó ou
+conexão selecionada, Cmd/Ctrl+D duplica nó, Cmd/Ctrl+Z desfaz.
+
+Conexão (edge) agora é selecionável (clique realça em azul) e removível —
+Delete/Backspace ou botão "Remover conexão" no Inspector, que mostra um
+mini-painel quando uma edge tá selecionada em vez de um nó.
+
+Botão "Organizar" no canvas roda layout automático em camadas
+(`src/lib/autoLayout.ts` — Sugiyama simplificado, sem dagre) com uma
+passada de baricentro pra reduzir cruzamento de linha.
+
+Scaffold de app desktop via Tauri 2 em `src-tauri/` — **nunca compilou**.
+Ficou bloqueado no meio do build por falta de espaço em disco na máquina
+(ver gotcha abaixo). Config revisada (Cargo.toml, tauri.conf.json,
+capabilities/default.json com fs scoped a `$HOME/.funnely/**`), e o
+`src/lib/folderSync.ts` já tem o branch nativo (`isTauri()` do
+`@tauri-apps/api/core`) pronto — mas zero garantia até alguém rodar
+`npm run desktop:build` com disco livre de verdade.
+
 ## Estado atual (2026-09-13)
 
 Init completo e funcional. Vite + React 19 + TypeScript strict + React Flow
@@ -48,9 +77,14 @@ export/import, fallback de item de catálogo desconhecido.
   Ícones sem par em `@icons-pack/react-simple-icons` (LinkedIn, Salesforce,
   Slack, Amazon) foram vendorizados como path SVG puro em
   `src/components/nodes/brandIcons.tsx` — zero dependência de runtime.
-- Disco da máquina está apertado (~2GB livre de 228GB) — `eslint`/`vitest`
-  já deram `ENOSPC` uma vez de forma transiente. Não é nada do projeto
-  (`node_modules` é só 295MB); avisar o Daniel se voltar a acontecer.
+- Disco da máquina fica apertado (228GB total, já vi de <1GB a 20GB livre
+  na mesma sessão) — build do Tauri sozinho gastou 583MB de cache Rust e
+  chegou a estourar (`rustc-LLVM ERROR: IO failure... No space left on
+  device`), e o `node_modules` inteiro sumiu no meio da crise (precisou
+  `rm -rf node_modules && npm install` de novo). Não é nada do projeto —
+  algo no Mac come espaço que nem aparece no "Used" do volume (Time Machine
+  local snapshot, outro volume). **Antes de compilar Tauri de novo,
+  confirmar uns 3-5GB livres.**
 - `mcp/catalogIds.ts` é gerado a partir de `src/components/nodes/catalog.ts`
   (só id/label/group/category, sem ícone) porque o server MCP roda em Node
   puro e catalog.ts importa PNG/componentes de ícone que não existem fora de
@@ -60,10 +94,12 @@ export/import, fallback de item de catálogo desconhecido.
 
 ## Próximos passos (não construídos ainda, YAGNI até pedir)
 
-- Undo/redo (zundo ou history manual)
+- Compilar o Tauri de verdade (macOS primeiro, já que é a única plataforma
+  disponível aqui), trocar ícone placeholder, CI cross-platform
+  (Windows/Linux — GitHub Actions matrix, `tauri-apps/tauri-action`)
 - Templates de funil prontos — Daniel já mostrou referência do Funnelytics:
   aba "Strategy" (Lead Magnet, Survey, Webinar, Mini Class, Product Sales,
   Application Funnel) e aba "Performance" (Page/Journey/Source Analysis)
-- Atalhos de teclado (delete, duplicar nó, etc.)
 - Validar manualmente o fluxo "Conectar agente" (picker de pasta) num
-  clique real — automação não cobre isso
+  clique real no navegador — automação não cobre isso (no desktop Tauri
+  isso deixa de ser um problema, conecta sozinho)

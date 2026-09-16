@@ -1,15 +1,17 @@
-import { useCallback, type DragEvent, type RefObject } from "react";
+import { useCallback, useMemo, type DragEvent, type RefObject } from "react";
 import {
   Background,
   BackgroundVariant,
   Controls,
   MiniMap,
+  Panel,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
   MarkerType,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import { LayoutGrid } from "lucide-react";
 import { useFunnelStore } from "../store/funnelStore";
 import { nodeTypes } from "./nodes/nodeTypes";
 import { DRAG_MIME, type DragPayload } from "./Palette";
@@ -22,13 +24,26 @@ const defaultEdgeOptions = {
 
 function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | null> }) {
   const board = useFunnelStore((s) => s.currentBoard());
+  const selectedEdgeId = useFunnelStore((s) => s.selectedEdgeId);
   const onNodesChange = useFunnelStore((s) => s.onNodesChange);
   const onEdgesChange = useFunnelStore((s) => s.onEdgesChange);
   const onConnect = useFunnelStore((s) => s.onConnect);
   const addNode = useFunnelStore((s) => s.addNode);
   const selectNode = useFunnelStore((s) => s.selectNode);
+  const selectEdge = useFunnelStore((s) => s.selectEdge);
+  const organizeBoard = useFunnelStore((s) => s.organizeBoard);
   const setViewport = useFunnelStore((s) => s.setViewport);
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition, fitView } = useReactFlow();
+
+  const edges = useMemo(
+    () =>
+      board.edges.map((e) =>
+        e.id === selectedEdgeId
+          ? { ...e, style: { stroke: "var(--accent)", strokeWidth: 2.5 }, zIndex: 1 }
+          : e,
+      ),
+    [board.edges, selectedEdgeId],
+  );
 
   const onDrop = useCallback(
     (e: DragEvent) => {
@@ -52,7 +67,7 @@ function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | nu
       <ReactFlow
         key={board.id}
         nodes={board.nodes}
-        edges={board.edges}
+        edges={edges}
         nodeTypes={nodeTypes}
         defaultEdgeOptions={defaultEdgeOptions}
         {...(board.viewport ? { defaultViewport: board.viewport } : {})}
@@ -61,7 +76,11 @@ function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | nu
         onConnect={onConnect}
         onMoveEnd={(_, viewport) => setViewport(viewport)}
         onNodeClick={(_, node) => selectNode(node.id)}
-        onPaneClick={() => selectNode(null)}
+        onEdgeClick={(_, edge) => selectEdge(edge.id)}
+        onPaneClick={() => {
+          selectNode(null);
+          selectEdge(null);
+        }}
         fitView={!board.viewport}
         minZoom={0.2}
         maxZoom={2}
@@ -69,6 +88,20 @@ function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | nu
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.4} color="var(--border)" />
         <Controls showInteractive={false} />
+        <Panel position="top-left">
+          <button
+            type="button"
+            className="canvas__organize-btn"
+            title="Reorganizar etapas automaticamente"
+            onClick={() => {
+              organizeBoard();
+              window.requestAnimationFrame(() => fitView({ duration: 300 }));
+            }}
+          >
+            <LayoutGrid size={14} />
+            Organizar
+          </button>
+        </Panel>
         <MiniMap
           pannable
           zoomable

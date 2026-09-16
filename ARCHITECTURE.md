@@ -74,10 +74,11 @@ src/
   types/funnel.ts        tipos de domínio (StepData, FunnelBoard, FunnelFile)
   store/funnelStore.ts    estado global (boards, nodes, edges, seleção) + persist
   components/
-    Toolbar.tsx           nome do board, trocar/criar/duplicar/excluir, import/export, conectar pasta
+    HomeScreen.tsx        galeria de todos os funis — tela de entrada
+    Toolbar.tsx           nome do board, undo/redo, export, tema, voltar pra Home
     Palette.tsx           3 abas (Sources/Pages/Actions), busca, grid por grupo
-    Canvas.tsx            wrapper do React Flow (drop, connect, viewport)
-    NodeInspector.tsx      painel de edição da etapa selecionada
+    Canvas.tsx            wrapper do React Flow (drop, connect, viewport, organizar)
+    NodeInspector.tsx      painel de edição da etapa OU da conexão selecionada
     nodes/
       catalog.ts          catálogo completo: 72 sources + 15 pages + 22 actions
       brandIcons.tsx       4 logos vendorizadas (sem lib de ícone dinâmica)
@@ -86,14 +87,21 @@ src/
   lib/
     export.ts             download de PNG/JSON, leitura de JSON importado
     id.ts                 geração de id (crypto.randomUUID nativo)
-    folderSync.ts          File System Access API: ler/escrever boards na pasta
-    handleDb.ts            persiste o handle da pasta escolhida no IndexedDB
+    autoLayout.ts          layout automático em camadas (botão "Organizar")
+    folderSync.ts          browser (File System Access API) + desktop (Tauri fs) num só módulo
+    handleDb.ts            persiste o handle da pasta escolhida no IndexedDB (só browser)
   hooks/
     useFolderSync.ts       liga folderSync.ts na store (polling, merge, escrita)
+    useTheme.ts             tema claro/escuro/sistema, persistido
+    useUndoRedo.ts          expõe o histórico do zundo (ver funnelStore.ts)
+    useKeyboardShortcuts.ts Delete/Backspace, Cmd/Ctrl+D, Cmd/Ctrl+Z
 mcp/
   server.ts                server MCP (tools: list/create/get board, add_node, connect_nodes)
   store.ts                 leitura/escrita dos arquivos ~/.funnely/boards/*.json
   catalogIds.ts             cópia derivada (id/label/group) do catálogo, pro Node puro
+src-tauri/
+  (Tauri 2 — app desktop, ver seção "Automação via MCP" abaixo. Config
+  escrita, build ainda não verificado — ver MEMORY.md.)
 ```
 
 Cada board é uma "página" independente (um funil), guardado em

@@ -5,11 +5,30 @@ import { ActionDiamond, PageThumb, SourceBadge } from "./nodes/ItemVisual";
 
 export function NodeInspector() {
   const selectedNodeId = useFunnelStore((s) => s.selectedNodeId);
+  const selectedEdgeId = useFunnelStore((s) => s.selectedEdgeId);
   const board = useFunnelStore((s) => s.currentBoard());
   const updateNodeData = useFunnelStore((s) => s.updateNodeData);
   const onNodesChange = useFunnelStore((s) => s.onNodesChange);
+  const onEdgesChange = useFunnelStore((s) => s.onEdgesChange);
 
   const node = board.nodes.find((n) => n.id === selectedNodeId);
+  const edge = board.edges.find((e) => e.id === selectedEdgeId);
+
+  if (edge) {
+    return (
+      <aside className="inspector">
+        <p className="inspector__empty">Conexão selecionada — Delete/Backspace também remove.</p>
+        <button
+          type="button"
+          className="inspector__delete"
+          onClick={() => onEdgesChange([{ type: "remove", id: edge.id }])}
+        >
+          <Trash2 size={14} style={{ verticalAlign: -2, marginRight: 6 }} />
+          Remover conexão
+        </button>
+      </aside>
+    );
+  }
 
   if (!node) {
     return (

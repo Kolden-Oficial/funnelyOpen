@@ -9,7 +9,9 @@ import {
 } from "@xyflow/react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { temporal } from "zundo";
 import { makeId } from "../lib/id";
+import { autoLayout } from "../lib/autoLayout";
 import { findCatalogItem, type NodeCategory } from "../components/nodes/catalog";
 import type { FunnelBoard, FunnelFile, StepNode } from "../types/funnel";
 
@@ -44,6 +46,7 @@ interface FunnelStore {
   boards: FunnelBoard[];
   currentBoardId: string;
   selectedNodeId: string | null;
+  selectedEdgeId: string | null;
 
   currentBoard: () => FunnelBoard;
 
@@ -58,8 +61,11 @@ interface FunnelStore {
     itemId: string,
     position: { x: number; y: number },
   ) => void;
+  duplicateNode: (id: string) => void;
   updateNodeData: (id: string, patch: Partial<StepNode["data"]>) => void;
   selectNode: (id: string | null) => void;
+  selectEdge: (id: string | null) => void;
+  organizeBoard: () => void;
 
   onNodesChange: (changes: NodeChange<StepNode>[]) => void;
   onEdgesChange: (changes: EdgeChange[]) => void;
@@ -74,10 +80,12 @@ const INITIAL_BOARD = emptyBoard("Funil sem título");
 
 export const useFunnelStore = create<FunnelStore>()(
   persist(
-    (set, get) => ({
+    temporal(
+      (set, get) => ({
       boards: [INITIAL_BOARD],
       currentBoardId: INITIAL_BOARD.id,
       selectedNodeId: null,
+      selectedEdgeId: null,
 
       currentBoard: () => {
         const { boards, currentBoardId } = get();
@@ -149,6 +157,28 @@ export const useFunnelStore = create<FunnelStore>()(
         }));
       },
 
+      duplicateNode: (id) => {
+        set((s) => {
+          const board = s.boards.find((b) => b.id === s.currentBoardId);
+          const source = board?.nodes.find((n) => n.id === id);
+          if (!board || !source) return s;
+          const copy: StepNode = {
+            ...source,
+            id: makeId(),
+            position: { x: source.position.x + 32, y: source.position.y + 32 },
+            data: { ...source.data },
+          };
+          return {
+            selectedNodeId: copy.id,
+            boards: s.boards.map((b) =>
+              b.id === board.id
+                ? { ...b, nodes: [...b.nodes, copy], updatedAt: new Date().toISOString() }
+                : b,
+            ),
+          };
+        });
+      },
+
       updateNodeData: (id, patch) => {
         set((s) => ({
           boards: s.boards.map((b) =>
@@ -165,12 +195,28 @@ export const useFunnelStore = create<FunnelStore>()(
         }));
       },
 
-      selectNode: (id) => set({ selectedNodeId: id }),
+      selectNode: (id) => set({ selectedNodeId: id, selectedEdgeId: null }),
+      selectEdge: (id) => set({ selectedEdgeId: id, selectedNodeId: null }),
+
+      organizeBoard: () => {
+        set((s) => ({
+          boards: s.boards.map((b) =>
+            b.id === s.currentBoardId
+              ? { ...b, nodes: autoLayout(b.nodes, b.edges), updatedAt: new Date().toISOString() }
+              : b,
+          ),
+        }));
+      },
 
       onNodesChange: (changes) => {
         set((s) => {
           const removedIds = new Set(
             changes.filter((c) => c.type === "remove").map((c) => c.id),
+          );
+          // "dimensions"/"select" são medição/seleção interna do React Flow,
+          // não edição — só abrir um board não pode virar "atualizado agora".
+          const isContentChange = changes.some(
+            (c) => c.type !== "dimensions" && c.type !== "select",
           );
           return {
             selectedNodeId: removedIds.has(s.selectedNodeId ?? "")
@@ -180,7 +226,7 @@ export const useFunnelStore = create<FunnelStore>()(
               b.id === s.currentBoardId
                 ? {
                     ...b,
-                    updatedAt: new Date().toISOString(),
+                    updatedAt: isContentChange ? new Date().toISOString() : b.updatedAt,
                     nodes: applyNodeChanges(changes, b.nodes),
                     edges:
                       removedIds.size > 0
@@ -196,13 +242,19 @@ export const useFunnelStore = create<FunnelStore>()(
       },
 
       onEdgesChange: (changes) => {
-        set((s) => ({
-          boards: s.boards.map((b) =>
-            b.id === s.currentBoardId
-              ? { ...b, edges: applyEdgeChanges(changes, b.edges) }
-              : b,
-          ),
-        }));
+        set((s) => {
+          const removedIds = new Set(
+            changes.filter((c) => c.type === "remove").map((c) => c.id),
+          );
+          return {
+            selectedEdgeId: removedIds.has(s.selectedEdgeId ?? "") ? null : s.selectedEdgeId,
+            boards: s.boards.map((b) =>
+              b.id === s.currentBoardId
+                ? { ...b, edges: applyEdgeChanges(changes, b.edges) }
+                : b,
+            ),
+          };
+        });
       },
 
       onConnect: (connection) => {
@@ -224,11 +276,14 @@ export const useFunnelStore = create<FunnelStore>()(
       },
 
       setViewport: (viewport) => {
+        // Pan/zoom não é edição de conteúdo — não deve virar passo de undo.
+        useFunnelStore.temporal.getState().pause();
         set((s) => ({
           boards: s.boards.map((b) =>
             b.id === s.currentBoardId ? { ...b, viewport } : b,
           ),
         }));
+        useFunnelStore.temporal.getState().resume();
       },
 
       exportBoard: (id) => {
@@ -246,7 +301,23 @@ export const useFunnelStore = create<FunnelStore>()(
         };
         set((s) => ({ boards: [...s.boards, board], currentBoardId: board.id }));
       },
-    }),
+      }),
+      {
+        // Undo/redo só sobre o conteúdo dos boards — trocar de board ou
+        // selecionar nó não deveria ser algo que Cmd+Z desfaz.
+        partialize: (s) => ({ boards: s.boards }),
+        limit: 50,
+        // Junta chamadas próximas (digitação, arrastar nó) num passo de undo
+        // só — sem isso, cada tecla ou frame de drag vira um passo separado.
+        handleSet: (handleSet) => {
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          return (...args: Parameters<typeof handleSet>) => {
+            clearTimeout(timer);
+            timer = setTimeout(() => handleSet(...args), 400);
+          };
+        },
+      },
+    ),
     {
       name: "funnely.boards.v1",
       partialize: (s) => ({ boards: s.boards, currentBoardId: s.currentBoardId }),
