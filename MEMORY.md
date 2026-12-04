@@ -17,9 +17,15 @@ Conexão (edge) agora é selecionável (clique realça em azul) e removível —
 Delete/Backspace ou botão "Remover conexão" no Inspector, que mostra um
 mini-painel quando uma edge tá selecionada em vez de um nó.
 
-Botão "Organizar" no canvas roda layout automático em camadas
-(`src/lib/autoLayout.ts` — Sugiyama simplificado, sem dagre) com uma
-passada de baricentro pra reduzir cruzamento de linha.
+Botão "Organizar" no canvas roda o organizador em árvore
+(`src/lib/autoLayout.ts`, sem dagre): cada etapa fica centrada no próprio
+ramo, filhos de um pai ficam juntos e a ordem entre irmãos segue a altura
+atual. Etapa com dois pais fica no ramo do primeiro.
+
+Ramos recolhíveis (`src/lib/collapse.ts`), estilo MindMeister: `data.collapsed`
+no nó esconde o que só se alcança por ali; o botão +/− fica à direita da
+etapa e já reorganiza o funil (Ctrl+Z desfaz). `branchCount`/`hiddenCount`
+são injetados só na renderização pelo Canvas, nunca salvos.
 
 Scaffold de app desktop via Tauri 2 em `src-tauri/` — **nunca compilou**.
 Ficou bloqueado no meio do build por falta de espaço em disco na máquina

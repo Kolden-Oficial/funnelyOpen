@@ -8,6 +8,12 @@ export interface StepData extends Record<string, unknown> {
   label: string;
   notes: string;
   url: string;
+  /** Ramo recolhido: as etapas que só se alcançam por aqui ficam escondidas. */
+  collapsed?: boolean | undefined;
+  /** Só na renderização (o Canvas injeta, nunca vai pro board salvo): quantos filhos diretos. */
+  branchCount?: number | undefined;
+  /** Só na renderização: quantas etapas este ramo recolhido esconde. */
+  hiddenCount?: number | undefined;
 }
 
 export type StepNode = Node<StepData, "step">;

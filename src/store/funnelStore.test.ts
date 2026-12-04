@@ -113,4 +113,20 @@ describe("funnelStore", () => {
     expect(st().selectedNodeIds).toEqual([b!.id]);
     expect(st().selectedNodeId).toBe(b!.id);
   });
+
+  it("recolher um ramo tira da seleção as etapas que somem", () => {
+    const st = () => useFunnelStore.getState();
+    st().addNode("source", "google-ads", { x: 0, y: 0 });
+    st().addNode("source", "facebook-ad", { x: 300, y: 0 });
+    const [a, b] = st().currentBoard().nodes;
+    st().onConnect({ source: a!.id, target: b!.id, sourceHandle: null, targetHandle: null });
+    st().selectNode(b!.id);
+
+    st().toggleCollapse(a!.id);
+    expect(st().currentBoard().nodes[0]!.data.collapsed).toBe(true);
+    expect(st().selectedNodeIds).toEqual([]);
+
+    st().toggleCollapse(a!.id);
+    expect(st().currentBoard().nodes[0]!.data.collapsed).toBe(false);
+  });
 });

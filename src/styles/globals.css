@@ -510,6 +510,39 @@ button {
   position: relative;
 }
 
+/* Recolher/expandir ramo: bolinha logo depois da alça de saída. */
+.branch-toggle {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  transform: translate(10px, -50%);
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.branch-toggle:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.branch-toggle--collapsed {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 .step-node__label {
   font-weight: 600;
   font-size: 13px;

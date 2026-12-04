@@ -87,7 +87,8 @@ src/
   lib/
     export.ts             download de PNG/JSON, leitura de JSON importado
     id.ts                 geração de id (crypto.randomUUID nativo)
-    autoLayout.ts          layout automático em camadas (botão "Organizar")
+    autoLayout.ts          organizador em árvore (botão "Organizar")
+    collapse.ts            ramos recolhidos: quais etapas ficam escondidas
     folderSync.ts          browser (File System Access API) + desktop (Tauri fs) num só módulo
     handleDb.ts            persiste o handle da pasta escolhida no IndexedDB (só browser)
   hooks/

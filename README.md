@@ -42,6 +42,10 @@ cliente, arrastando etapas.
 - **Seleção múltipla** — Shift+clique soma/tira etapas, Shift+arrastar no
   fundo seleciona várias; o painel da direita alinha (esquerda, centro,
   direita, topo, meio, base) e organiza em linha ou em coluna com espaço igual.
+- **Recolher ramos** como no MindMeister — o botão − à direita de uma etapa
+  esconde tudo que sai dela (vira +N); clicar de novo reabre.
+- **Organizar** — organizador em árvore: cada ramo fica junto e centrado na
+  etapa de onde sai.
 - **Múltiplos funis** por sessão — criar, duplicar, renomear, excluir.
 - **Export/import** — `.json` (leva o funil pra outra máquina) e `.png`
   (manda pro cliente).

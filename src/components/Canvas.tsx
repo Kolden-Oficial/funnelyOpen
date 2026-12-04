@@ -16,6 +16,7 @@ import { LayoutGrid } from "lucide-react";
 import { useFunnelStore } from "../store/funnelStore";
 import { nodeTypes } from "./nodes/nodeTypes";
 import { DRAG_MIME, type DragPayload } from "./Palette";
+import { childrenMap, hiddenCounts, hiddenNodeIds } from "../lib/collapse";
 
 const defaultEdgeOptions = {
   type: "smoothstep" as const,
@@ -38,21 +39,54 @@ function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | nu
 
   // A seleção vem da store; o React Flow só recebe o reflexo dela, assim
   // arrastar uma etapa selecionada leva todas as outras selecionadas junto.
+  // Ramos recolhidos: as etapas escondidas e as setas que chegam/saem delas
+  // somem; cada etapa recebe (só aqui, não no board salvo) quantos filhos tem
+  // e quantas etapas o seu ramo recolhido esconde, pro botão de +/−.
+  const hidden = useMemo(() => hiddenNodeIds(board.nodes, board.edges), [board.nodes, board.edges]);
+  const branchInfo = useMemo(() => {
+    const children = childrenMap(board.nodes, board.edges);
+    const counts = hiddenCounts(board.nodes, board.edges, hidden);
+    return { children, counts };
+  }, [board.nodes, board.edges, hidden]);
+
   const nodes = useMemo(() => {
     const ids = new Set(selectedNodeIds);
-    return board.nodes.map((n) =>
-      ids.has(n.id) === Boolean(n.selected) ? n : { ...n, selected: ids.has(n.id) },
-    );
-  }, [board.nodes, selectedNodeIds]);
+    return board.nodes.map((n) => {
+      const branchCount = branchInfo.children.get(n.id)?.length ?? 0;
+      const hiddenCount = branchInfo.counts.get(n.id) ?? 0;
+      const isHidden = hidden.has(n.id);
+      const selected = ids.has(n.id);
+      if (
+        !isHidden &&
+        !n.hidden &&
+        selected === Boolean(n.selected) &&
+        branchCount === 0 &&
+        hiddenCount === 0
+      ) {
+        return n;
+      }
+      return {
+        ...n,
+        hidden: isHidden,
+        selected,
+        data: {
+          ...n.data,
+          branchCount: branchCount || undefined,
+          hiddenCount: hiddenCount || undefined,
+        },
+      };
+    });
+  }, [board.nodes, selectedNodeIds, hidden, branchInfo]);
 
   const edges = useMemo(
     () =>
-      board.edges.map((e) =>
-        e.id === selectedEdgeId
+      board.edges.map((e) => {
+        if (hidden.has(e.source) || hidden.has(e.target)) return { ...e, hidden: true };
+        return e.id === selectedEdgeId
           ? { ...e, style: { stroke: "var(--accent)", strokeWidth: 2.5 }, zIndex: 1 }
-          : e,
-      ),
-    [board.edges, selectedEdgeId],
+          : e;
+      }),
+    [board.edges, selectedEdgeId, hidden],
   );
 
   const onDrop = useCallback(

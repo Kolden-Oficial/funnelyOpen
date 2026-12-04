@@ -1,10 +1,11 @@
 import { Handle, Position, type NodeProps } from "@xyflow/react";
+import { Minus } from "lucide-react";
 import { useFunnelStore } from "../../store/funnelStore";
 import { findCatalogItem } from "./catalog";
 import { ActionDiamond, AiTile, PageThumb, SocialBadge, SourceBadge } from "./ItemVisual";
 import type { StepNode as StepNodeType } from "../../types/funnel";
 
-export function StepNode({ id, data }: NodeProps<StepNodeType>) {
+function StepBody({ id, data }: Pick<NodeProps<StepNodeType>, "id" | "data">) {
   const isSelected = useFunnelStore((s) => s.selectedNodeIds.includes(id));
   const item = findCatalogItem(data.category, data.itemId);
   const selectedClass = isSelected ? " selected" : "";
@@ -69,5 +70,43 @@ export function StepNode({ id, data }: NodeProps<StepNodeType>) {
       {data.notes && <div className="step-node__notes">{data.notes}</div>}
       <Handle type="source" position={Position.Right} />
     </div>
+  );
+}
+
+/**
+ * Botão de recolher/expandir o ramo, como no MindMeister: aparece na ponta
+ * direita de toda etapa que tem filhos. Recolhido, mostra quantas etapas
+ * estão escondidas.
+ */
+function BranchToggle({ id, data }: Pick<NodeProps<StepNodeType>, "id" | "data">) {
+  const toggleCollapse = useFunnelStore((s) => s.toggleCollapse);
+  if (!data.branchCount) return null;
+  const collapsed = Boolean(data.collapsed);
+  const title = collapsed
+    ? `Expandir ramo (${data.hiddenCount ?? 0} etapas escondidas)`
+    : "Recolher ramo";
+  return (
+    <button
+      type="button"
+      className={`branch-toggle nodrag nopan${collapsed ? " branch-toggle--collapsed" : ""}`}
+      title={title}
+      aria-label={title}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        toggleCollapse(id);
+      }}
+    >
+      {collapsed ? `+${data.hiddenCount ?? 0}` : <Minus size={11} strokeWidth={3} />}
+    </button>
+  );
+}
+
+export function StepNode({ id, data }: NodeProps<StepNodeType>) {
+  return (
+    <>
+      <StepBody id={id} data={data} />
+      <BranchToggle id={id} data={data} />
+    </>
   );
 }

@@ -13,6 +13,7 @@ import { temporal } from "zundo";
 import { makeId } from "../lib/id";
 import { autoLayout } from "../lib/autoLayout";
 import { arrangeNodes, type ArrangeKind } from "../lib/align";
+import { hiddenNodeIds } from "../lib/collapse";
 import { findCatalogItem, type NodeCategory } from "../components/nodes/catalog";
 import type { FunnelBoard, FunnelFile, StepNode } from "../types/funnel";
 
@@ -77,6 +78,7 @@ interface FunnelStore {
   updateNodeData: (id: string, patch: Partial<StepNode["data"]>) => void;
   selectNode: (id: string | null) => void;
   arrangeSelected: (kind: ArrangeKind) => void;
+  toggleCollapse: (id: string) => void;
   selectEdge: (id: string | null) => void;
   organizeBoard: () => void;
 
@@ -211,6 +213,30 @@ export const useFunnelStore = create<FunnelStore>()(
 
       selectNode: (id) => set(selection(id ? [id] : [])),
       selectEdge: (id) => set({ ...selection([]), selectedEdgeId: id }),
+
+      toggleCollapse: (id) => {
+        set((s) => {
+          const board = s.boards.find((b) => b.id === s.currentBoardId);
+          if (!board) return s;
+          // Como no MindMeister, abrir/fechar um ramo já reorganiza o funil:
+          // sem isso, recolher deixa um buraco e expandir encavala as etapas.
+          // A ordem entre irmãos é mantida e Ctrl+Z desfaz.
+          const nodes = autoLayout(
+            board.nodes.map((n) =>
+              n.id === id ? { ...n, data: { ...n.data, collapsed: !n.data.collapsed } } : n,
+            ),
+            board.edges,
+          );
+          // Etapa que sumiu não pode continuar selecionada.
+          const hidden = hiddenNodeIds(nodes, board.edges);
+          return {
+            ...selection(s.selectedNodeIds.filter((sid) => !hidden.has(sid))),
+            boards: s.boards.map((b) =>
+              b.id === board.id ? { ...b, nodes, updatedAt: new Date().toISOString() } : b,
+            ),
+          };
+        });
+      },
 
       arrangeSelected: (kind) => {
         set((s) => {
