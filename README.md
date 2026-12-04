@@ -25,7 +25,7 @@ cliente, arrastando etapas.
 - **Canvas** com pan/zoom/minimapa ([React Flow](https://reactflow.dev)) — arraste uma etapa da
   paleta, ou clique pra soltar no centro; conecte puxando de uma borda até
   outra.
-- **Paleta com 4 abas** (as 3 primeiras fiéis à do Funnelytics):
+- **Paleta com 5 abas** (as 3 primeiras fiéis à do Funnelytics):
   - **Sources** — 70+ fontes de tráfego (Facebook, Google, TikTok, CRMs,
     mensageria, offline...), com logo de marca real quando existe.
   - **Pages** — 15 miniaturas de página (landing, checkout, upsell, obrigado...).
@@ -34,6 +34,11 @@ cliente, arrastando etapas.
     Claude, Gemini...), blocos de IA (agente, prompt, RAG, memória...),
     automação (n8n, Make, Zapier, webhook...) e bancos de dados (Supabase,
     PostgreSQL, Redis...).
+  - **Social** — 77 formatos de rede social, um grupo por rede: Instagram
+    (Feed, Carrossel, Reels, Stories, Live, Direct...), Facebook, WhatsApp,
+    TikTok, YouTube, LinkedIn, X, Threads, Pinterest, Kwai, Snapchat,
+    Telegram, Discord, Reddit, Twitch, Bluesky e um grupo Blog (blog, post,
+    newsletter, WordPress, Medium, Substack).
 - **Múltiplos funis** por sessão — criar, duplicar, renomear, excluir.
 - **Export/import** — `.json` (leva o funil pra outra máquina) e `.png`
   (manda pro cliente).

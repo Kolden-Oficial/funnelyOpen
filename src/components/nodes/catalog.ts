@@ -51,6 +51,13 @@ import SiAirtable from "@icons-pack/react-simple-icons/icons/SiAirtable";
 import SiGooglesheets from "@icons-pack/react-simple-icons/icons/SiGooglesheets";
 import SiNotion from "@icons-pack/react-simple-icons/icons/SiNotion";
 import SiQdrant from "@icons-pack/react-simple-icons/icons/SiQdrant";
+import SiThreads from "@icons-pack/react-simple-icons/icons/SiThreads";
+import SiBluesky from "@icons-pack/react-simple-icons/icons/SiBluesky";
+import SiDiscord from "@icons-pack/react-simple-icons/icons/SiDiscord";
+import SiTwitch from "@icons-pack/react-simple-icons/icons/SiTwitch";
+import SiWordpress from "@icons-pack/react-simple-icons/icons/SiWordpress";
+import SiMedium from "@icons-pack/react-simple-icons/icons/SiMedium";
+import SiSubstack from "@icons-pack/react-simple-icons/icons/SiSubstack";
 import {
   Search,
   Compass,
@@ -117,10 +124,30 @@ import {
   Clock,
   Database,
   Boxes,
+  LayoutGrid,
+  GalleryHorizontalEnd,
+  Clapperboard,
+  CircleDashed,
+  Send,
+  Link as LinkIcon,
+  Store,
+  ShoppingBag,
+  Hash,
+  Play,
+  ListVideo,
+  Headphones,
+  MessagesSquare,
+  Mic,
+  Pin,
+  Folder,
+  Image as ImageIcon,
+  Server,
+  Scissors,
+  Rss,
   type LucideIcon,
 } from "lucide-react";
 
-export type NodeCategory = "source" | "page" | "action" | "ai";
+export type NodeCategory = "source" | "page" | "action" | "ai" | "social";
 
 type IconComponent = ComponentType<{
   size?: number;
@@ -171,7 +198,24 @@ export interface AiItem {
   mono?: boolean;
 }
 
-export type CatalogItem = SourceItem | PageItem | ActionItem | AiItem;
+export interface SocialItem {
+  category: "social";
+  id: string;
+  /** Nome completo ("Instagram Stories") — vira o rótulo da etapa no canvas e na busca. */
+  label: string;
+  /** Nome curto do formato ("Stories") — o que aparece no bloco da paleta, já sob o grupo da rede. */
+  tileLabel: string;
+  /** A rede (ou "Blog"). */
+  group: string;
+  icon: IconComponent;
+  color: string;
+  /** Selo do formato no canto do ícone da rede. Sem ele, só o ícone. */
+  format?: LucideIcon | undefined;
+  /** Marca de cor preta: o glifo segue a cor do texto do tema. */
+  mono?: boolean | undefined;
+}
+
+export type CatalogItem = SourceItem | PageItem | ActionItem | AiItem | SocialItem;
 
 // ---------------------------------------------------------------------------
 // Sources — de onde o tráfego vem. Ícone de marca quando existe no pacote de
@@ -387,11 +431,155 @@ export const AI_ITEMS: AiItem[] = [
   { category: "ai", id: "database", label: "Banco de dados", group: "Bancos de dados", icon: Database, color: "#64748B" },
 ];
 
+// ---------------------------------------------------------------------------
+// Social — cada rede é um grupo e cada formato dela (Stories, Feed, Live...)
+// é um item: ícone da rede com o selo do formato no canto. Fecha com Blog.
+// ---------------------------------------------------------------------------
+
+function network(group: string, slug: string, icon: IconComponent, color: string, mono?: boolean) {
+  return (id: string, tileLabel: string, format?: LucideIcon): SocialItem => ({
+    category: "social",
+    id: `${slug}-${id}`,
+    label: `${group} ${tileLabel}`,
+    tileLabel,
+    group,
+    icon,
+    color,
+    format,
+    mono,
+  });
+}
+
+const ig = network("Instagram", "instagram", SiInstagram, "#E4405F");
+const fb = network("Facebook", "facebook", SiFacebook, "#0866FF");
+const wa = network("WhatsApp", "whatsapp", SiWhatsapp, "#25D366");
+const tt = network("TikTok", "tiktok", SiTiktok, "#000000", true);
+const yt = network("YouTube", "youtube", SiYoutube, "#FF0000");
+const li = network("LinkedIn", "linkedin", LinkedinIcon, "#0A66C2");
+const x = network("X", "x", SiX, "#000000", true);
+const th = network("Threads", "threads", SiThreads, "#000000", true);
+const pin = network("Pinterest", "pinterest", SiPinterest, "#BD081C");
+const kw = network("Kwai", "kwai", Video, "#FF7700");
+const snap = network("Snapchat", "snapchat", SiSnapchat, "#F7D000");
+const tg = network("Telegram", "telegram", SiTelegram, "#26A5E4");
+const dc = network("Discord", "discord", SiDiscord, "#5865F2");
+const rd = network("Reddit", "reddit", SiReddit, "#FF4500");
+const tw = network("Twitch", "twitch", SiTwitch, "#9146FF");
+const bs = network("Bluesky", "bluesky", SiBluesky, "#0085FF");
+
+const blog = (id: string, label: string, icon: IconComponent, color: string, mono?: boolean): SocialItem => ({
+  category: "social",
+  id,
+  label,
+  tileLabel: label,
+  group: "Blog",
+  icon,
+  color,
+  mono,
+});
+
+export const SOCIAL_ITEMS: SocialItem[] = [
+  ig("feed", "Feed", LayoutGrid),
+  ig("carrossel", "Carrossel", GalleryHorizontalEnd),
+  ig("reels", "Reels", Clapperboard),
+  ig("stories", "Stories", CircleDashed),
+  ig("live", "Live", Radio),
+  ig("direct", "Direct", Send),
+  ig("destaques", "Destaques", Star),
+  ig("bio", "Link na bio", LinkIcon),
+
+  fb("feed", "Feed", LayoutGrid),
+  fb("reels", "Reels", Clapperboard),
+  fb("stories", "Stories", CircleDashed),
+  fb("live", "Live", Radio),
+  fb("messenger", "Messenger", Send),
+  fb("grupo", "Grupo", Users),
+  fb("pagina", "Página", Flag),
+  fb("marketplace", "Marketplace", Store),
+
+  wa("conversa", "Conversa", MessageCircle),
+  wa("grupo", "Grupo", Users),
+  wa("comunidade", "Comunidade", Hash),
+  wa("canal", "Canal", Megaphone),
+  wa("status", "Status", CircleDashed),
+  wa("catalogo", "Catálogo", ShoppingBag),
+
+  tt("video", "Vídeo", Clapperboard),
+  tt("carrossel", "Carrossel", GalleryHorizontalEnd),
+  tt("stories", "Stories", CircleDashed),
+  tt("live", "Live", Radio),
+  tt("direct", "Direct", Send),
+  tt("shop", "TikTok Shop", ShoppingBag),
+
+  yt("video", "Vídeo", Play),
+  yt("shorts", "Shorts", Clapperboard),
+  yt("live", "Live", Radio),
+  yt("comunidade", "Comunidade", MessagesSquare),
+  yt("playlist", "Playlist", ListVideo),
+  yt("podcast", "Podcast", Headphones),
+
+  li("post", "Post", PenLine),
+  li("artigo", "Artigo", FileText),
+  li("carrossel", "Carrossel", GalleryHorizontalEnd),
+  li("newsletter", "Newsletter", Mail),
+  li("video", "Vídeo", Play),
+  li("live", "Live", Radio),
+  li("mensagem", "Mensagem", Send),
+  li("pagina", "Página da empresa", Building2),
+  li("grupo", "Grupo", Users),
+
+  x("post", "Post", PenLine),
+  x("thread", "Thread", MessagesSquare),
+  x("spaces", "Spaces", Mic),
+  x("dm", "DM", Send),
+  x("comunidade", "Comunidade", Users),
+
+  th("post", "Post", PenLine),
+  th("carrossel", "Carrossel", GalleryHorizontalEnd),
+
+  pin("pin", "Pin", Pin),
+  pin("video", "Pin de vídeo", Play),
+  pin("pasta", "Pasta", Folder),
+
+  kw("video", "Vídeo", Clapperboard),
+  kw("live", "Live", Radio),
+
+  snap("snap", "Snap", ImageIcon),
+  snap("stories", "Stories", CircleDashed),
+  snap("spotlight", "Spotlight", Clapperboard),
+
+  tg("canal", "Canal", Megaphone),
+  tg("grupo", "Grupo", Users),
+  tg("conversa", "Conversa", MessageCircle),
+  tg("bot", "Bot", Bot),
+
+  dc("servidor", "Servidor", Server),
+  dc("canal", "Canal", Hash),
+  dc("voz", "Canal de voz", Mic),
+
+  rd("post", "Post", PenLine),
+  rd("comunidade", "Comunidade", Users),
+  rd("comentario", "Comentário", MessageCircle),
+
+  tw("live", "Live", Radio),
+  tw("clipe", "Clipe", Scissors),
+
+  bs("post", "Post", PenLine),
+
+  blog("blog", "Blog", Rss, "#F97316"),
+  blog("blog-post", "Post do blog", Newspaper, "#F97316"),
+  blog("newsletter", "Newsletter", Mail, "#3B82F6"),
+  blog("wordpress", "WordPress", SiWordpress, "#21759B"),
+  blog("medium", "Medium", SiMedium, "#000000", true),
+  blog("substack", "Substack", SiSubstack, "#FF6719"),
+];
+
 const BY_CATEGORY: Record<NodeCategory, CatalogItem[]> = {
   source: SOURCES,
   page: PAGES,
   action: ACTIONS,
   ai: AI_ITEMS,
+  social: SOCIAL_ITEMS,
 };
 
 export function getCatalog(category: NodeCategory): CatalogItem[] {

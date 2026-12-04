@@ -1,7 +1,7 @@
 import { Trash2 } from "lucide-react";
 import { useFunnelStore } from "../store/funnelStore";
 import { findCatalogItem } from "./nodes/catalog";
-import { ActionDiamond, AiTile, PageThumb, SourceBadge } from "./nodes/ItemVisual";
+import { ActionDiamond, AiTile, PageThumb, SocialBadge, SourceBadge } from "./nodes/ItemVisual";
 
 export function NodeInspector() {
   const selectedNodeId = useFunnelStore((s) => s.selectedNodeId);
@@ -52,6 +52,7 @@ export function NodeInspector() {
           {item?.category === "page" && <PageThumb item={item} scale={0.22} />}
           {item?.category === "action" && <ActionDiamond item={item} size={22} />}
           {item?.category === "ai" && <AiTile item={item} size={22} />}
+          {item?.category === "social" && <SocialBadge item={item} size={22} />}
           <div>
             <div style={{ color: "var(--text)", fontSize: 13 }}>
               {item?.label ?? "Desconhecido"}

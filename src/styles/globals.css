@@ -393,16 +393,18 @@ button {
 
 .palette__tab {
   flex: 1;
+  min-width: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 3px;
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
   color: var(--text-faint);
-  font-size: 12px;
-  padding: 10px 4px;
+  font-size: 11px;
+  padding: 8px 2px 7px;
 }
 
 .palette__tab.active {
@@ -701,6 +703,17 @@ button {
 }
 
 /* Item da aba IA: quadrado arredondado (fundo e borda tingidos pela marca em AiTile). */
+.social-badge__format {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--bg);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
 .ai-tile {
   display: inline-grid;
   place-items: center;

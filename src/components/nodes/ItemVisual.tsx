@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { ActionItem, AiItem, PageItem, SourceItem } from "./catalog";
+import type { ActionItem, AiItem, PageItem, SocialItem, SourceItem } from "./catalog";
 
 /** Item de IA/automação/dados: quadrado arredondado com a cor da marca. */
 export function AiTile({ item, size = 26 }: { item: AiItem; size?: number }) {
@@ -18,6 +18,34 @@ export function AiTile({ item, size = 26 }: { item: AiItem; size?: number }) {
       }}
     >
       <Icon size={Math.round(size * 0.56)} color={glyphColor} strokeWidth={2.25} />
+    </span>
+  );
+}
+
+/** Formato de rede social: círculo com o ícone da rede e o selo do formato no canto. */
+export function SocialBadge({ item, size = 26 }: { item: SocialItem; size?: number }) {
+  const Icon = item.icon;
+  const Format = item.format;
+  // Marca preta (`mono`) usa a cor do texto do tema, senão some no modo escuro.
+  const glyphColor = item.mono ? "currentColor" : item.color;
+  const tint = item.mono ? "var(--text)" : item.color;
+  const chip = Math.max(12, Math.round(size * 0.48));
+  return (
+    <span className="source-badge social-badge" style={{ width: size, height: size }}>
+      <span
+        className="source-badge__ring"
+        style={{ background: `color-mix(in srgb, ${tint} 20%, transparent)` }}
+      >
+        <Icon size={Math.round(size * 0.55)} color={glyphColor} strokeWidth={2.25} />
+      </span>
+      {Format && (
+        <span
+          className="social-badge__format"
+          style={{ width: chip, height: chip, background: tint }}
+        >
+          <Format size={Math.round(chip * 0.62)} strokeWidth={2.5} />
+        </span>
+      )}
     </span>
   );
 }

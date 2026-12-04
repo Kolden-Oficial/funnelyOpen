@@ -29,14 +29,14 @@ function errorText(message: string) {
   return { content: [{ type: "text" as const, text: message }], isError: true };
 }
 
-const categorySchema = z.enum(["source", "page", "action", "ai"]);
+const categorySchema = z.enum(["source", "page", "action", "ai", "social"]);
 
 server.registerTool(
   "list_catalog_items",
   {
     title: "Listar etapas do catálogo",
     description:
-      "Lista os tipos de etapa disponíveis (source = origem de tráfego, page = página, action = evento de conversão, ai = LLM, bloco de IA, automação ou banco de dados) com id, label e grupo. Use o `id` retornado em add_node.",
+      "Lista os tipos de etapa disponíveis (source = origem de tráfego, page = página, action = evento de conversão, ai = LLM, bloco de IA, automação ou banco de dados, social = formato de rede social como Instagram Stories, ou blog) com id, label e grupo. Use o `id` retornado em add_node.",
     inputSchema: { category: categorySchema.optional() },
   },
   async ({ category }) => {
@@ -127,7 +127,7 @@ server.registerTool(
   {
     title: "Adicionar etapa a um funil",
     description:
-      "Adiciona uma etapa (source/page/action/ai) a um board existente. `itemId` precisa ser um id válido de list_catalog_items pra essa `category`. Se `x`/`y` não vierem, posiciona automaticamente.",
+      "Adiciona uma etapa (source/page/action/ai/social) a um board existente. `itemId` precisa ser um id válido de list_catalog_items pra essa `category`. Se `x`/`y` não vierem, posiciona automaticamente.",
     inputSchema: {
       boardId: z.string(),
       category: categorySchema,

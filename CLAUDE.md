@@ -3,7 +3,8 @@
 Ferramenta de canvas pra desenhar o fluxo de um funil de marketing junto
 com o cliente numa call. Réplica fiel da camada "Map" do Funnelytics — as
 3 abas (Sources/Pages/Actions) da paleta, mais uma aba IA (LLMs, automação,
-bancos de dados) pra desenhar fluxos de IA junto do funil — sem forecast nem analytics. Uso
+bancos de dados) pra desenhar fluxos de IA junto do funil e uma aba Social
+(formatos de cada rede, tipo Instagram Stories, mais Blog) — sem forecast nem analytics. Uso
 pessoal, sem multi-usuário, com uma porta pra automação: um server MCP
 (`mcp/server.ts`) deixa um agente criar/editar funil direto, via uma pasta
 em disco compartilhada com o app.
@@ -15,13 +16,16 @@ atual do projeto.
 
 - **Board** — um funil desenhado (um `FunnelBoard`). Dá pra ter vários,
   um por cliente/campanha.
-- **Category** — uma das 4 abas da paleta: `source` (de onde vem o
-  tráfego), `page` (uma página do funil), `action` (evento de conversão) ou
-  `ai` (LLM, bloco de IA, automação ou banco de dados).
+- **Category** — uma das 5 abas da paleta: `source` (de onde vem o
+  tráfego), `page` (uma página do funil), `action` (evento de conversão),
+  `ai` (LLM, bloco de IA, automação ou banco de dados) ou `social` (formato
+  de uma rede social, ex: Instagram Stories; ou blog).
 - **Catalog item** — uma entrada do catálogo (`src/components/nodes/catalog.ts`),
   identificada por `category` + `id` (ex: `source`/`facebook-ad`). Cada
   categoria tem seu próprio visual: source = círculo com logo, page =
-  miniatura de navegador, action = losango colorido, ai = quadrado arredondado.
+  miniatura de navegador, action = losango colorido, ai = quadrado arredondado, social = círculo da rede com selo do formato
+  no canto. No `social`, `label` é o nome completo (vira o rótulo da etapa) e
+  `tileLabel` é o nome curto mostrado na paleta, já sob o grupo da rede.
 - **Step / etapa** — um nó no canvas (`StepNode`). Guarda `category` +
   `itemId` (aponta pro catálogo) + `label`/`notes`/`url` (editáveis, o
   `label` começa igual ao do catálogo mas pode mudar).

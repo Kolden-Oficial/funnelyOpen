@@ -76,7 +76,7 @@ src/
   components/
     HomeScreen.tsx        galeria de todos os funis — tela de entrada
     Toolbar.tsx           nome do board, undo/redo, export, tema, voltar pra Home
-    Palette.tsx           4 abas (Sources/Pages/Actions/IA), busca, grid por grupo
+    Palette.tsx           5 abas (Sources/Pages/Actions/IA/Social), busca, grid por grupo
     Canvas.tsx            wrapper do React Flow (drop, connect, viewport, organizar)
     NodeInspector.tsx      painel de edição da etapa OU da conexão selecionada
     nodes/

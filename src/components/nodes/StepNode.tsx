@@ -1,7 +1,7 @@
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { useFunnelStore } from "../../store/funnelStore";
 import { findCatalogItem } from "./catalog";
-import { ActionDiamond, AiTile, PageThumb, SourceBadge } from "./ItemVisual";
+import { ActionDiamond, AiTile, PageThumb, SocialBadge, SourceBadge } from "./ItemVisual";
 import type { StepNode as StepNodeType } from "../../types/funnel";
 
 export function StepNode({ id, data }: NodeProps<StepNodeType>) {
@@ -37,6 +37,20 @@ export function StepNode({ id, data }: NodeProps<StepNodeType>) {
         <Handle type="target" position={Position.Left} />
         <div className="step-node__head">
           <AiTile item={item} size={26} />
+          <span className="step-node__label">{data.label}</span>
+        </div>
+        {data.notes && <div className="step-node__notes">{data.notes}</div>}
+        <Handle type="source" position={Position.Right} />
+      </div>
+    );
+  }
+
+  if (item?.category === "social") {
+    return (
+      <div className={`step-node step-node--source step-node--social${selectedClass}`}>
+        <Handle type="target" position={Position.Left} />
+        <div className="step-node__head">
+          <SocialBadge item={item} size={26} />
           <span className="step-node__label">{data.label}</span>
         </div>
         {data.notes && <div className="step-node__notes">{data.notes}</div>}
