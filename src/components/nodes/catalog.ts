@@ -58,6 +58,10 @@ import SiTwitch from "@icons-pack/react-simple-icons/icons/SiTwitch";
 import SiWordpress from "@icons-pack/react-simple-icons/icons/SiWordpress";
 import SiMedium from "@icons-pack/react-simple-icons/icons/SiMedium";
 import SiSubstack from "@icons-pack/react-simple-icons/icons/SiSubstack";
+import SiGooglesearchconsole from "@icons-pack/react-simple-icons/icons/SiGooglesearchconsole";
+import SiGoogleanalytics from "@icons-pack/react-simple-icons/icons/SiGoogleanalytics";
+import SiFigma from "@icons-pack/react-simple-icons/icons/SiFigma";
+import SiClickup from "@icons-pack/react-simple-icons/icons/SiClickup";
 import {
   Search,
   Compass,
@@ -144,6 +148,10 @@ import {
   Server,
   Scissors,
   Rss,
+  Telescope,
+  ScanSearch,
+  Bug,
+  Palette,
   type LucideIcon,
 } from "lucide-react";
 
@@ -166,6 +174,8 @@ export interface SourceItem {
   image?: string;
   color: string;
   paid?: boolean;
+  /** Marca de cor preta: o glifo segue a cor do texto do tema (some no fundo escuro se for #000). */
+  mono?: boolean | undefined;
 }
 
 export interface PageItem {
@@ -230,8 +240,8 @@ export const SOURCES: SourceItem[] = [
   { category: "source", id: "bing-ads", label: "Bing Ads", group: "Paid", icon: Search, color: "#00809D", paid: true },
   { category: "source", id: "linkedin-ad", label: "Linkedin Ad", group: "Paid", icon: LinkedinIcon, color: "#0A66C2", paid: true },
   { category: "source", id: "youtube-ads", label: "Youtube Ads", group: "Paid", icon: SiYoutube, color: "#FF0000", paid: true },
-  { category: "source", id: "x-ads", label: "X Ads", group: "Paid", icon: SiX, color: "#000000", paid: true },
-  { category: "source", id: "tiktok-ads", label: "Tiktok Ads", group: "Paid", icon: SiTiktok, color: "#000000", paid: true },
+  { category: "source", id: "x-ads", label: "X Ads", group: "Paid", icon: SiX, color: "#000000", paid: true, mono: true },
+  { category: "source", id: "tiktok-ads", label: "Tiktok Ads", group: "Paid", icon: SiTiktok, color: "#000000", paid: true, mono: true },
   { category: "source", id: "pinterest-ads", label: "Pinterest Ads", group: "Paid", icon: SiPinterest, color: "#BD081C", paid: true },
   { category: "source", id: "reddit-ads", label: "Reddit Ads", group: "Paid", icon: SiReddit, color: "#FF4500", paid: true },
 
@@ -247,8 +257,9 @@ export const SOURCES: SourceItem[] = [
   { category: "source", id: "reddit-organic", label: "Reddit", group: "Social", icon: SiReddit, color: "#FF4500" },
   { category: "source", id: "instagram-organic", label: "Instagram", group: "Social", icon: SiInstagram, color: "#E4405F" },
   { category: "source", id: "linkedin-organic", label: "Linkedin", group: "Social", icon: LinkedinIcon, color: "#0A66C2" },
-  { category: "source", id: "tiktok-organic", label: "Tiktok", group: "Social", icon: SiTiktok, color: "#000000" },
-  { category: "source", id: "x-organic", label: "X", group: "Social", icon: SiX, color: "#000000" },
+  { category: "source", id: "tiktok-organic", label: "Tiktok", group: "Social", icon: SiTiktok, color: "#000000", mono: true },
+  { category: "source", id: "x-organic", label: "X", group: "Social", icon: SiX, color: "#000000", mono: true },
+  { category: "source", id: "threads-organic", label: "Threads", group: "Social", icon: SiThreads, color: "#000000", mono: true },
 
   // Other
   { category: "source", id: "email", label: "Email", group: "Other", icon: Mail, color: "#3B82F6" },
@@ -429,6 +440,26 @@ export const AI_ITEMS: AiItem[] = [
   { category: "ai", id: "qdrant", label: "Qdrant", group: "Bancos de dados", icon: SiQdrant, color: "#DC244C" },
   { category: "ai", id: "pinecone", label: "Pinecone", group: "Bancos de dados", icon: Boxes, color: "#000000", mono: true },
   { category: "ai", id: "database", label: "Banco de dados", group: "Bancos de dados", icon: Database, color: "#64748B" },
+
+  // Pesquisa e dados — scraping, busca com IA e dados do Google/Meta. Firecrawl,
+  // Exa, Apify, Tavily, Google Trends e Google Meu Negócio não têm logo no
+  // simple-icons: ícone lucide + cor da marca.
+  { category: "ai", id: "firecrawl", label: "Firecrawl", group: "Pesquisa e dados", icon: Flame, color: "#FA5D19" },
+  { category: "ai", id: "exa", label: "Exa", group: "Pesquisa e dados", icon: Telescope, color: "#1F40ED" },
+  { category: "ai", id: "apify", label: "Apify", group: "Pesquisa e dados", icon: Bug, color: "#97D700" },
+  { category: "ai", id: "tavily", label: "Tavily", group: "Pesquisa e dados", icon: ScanSearch, color: "#468BFF" },
+  { category: "ai", id: "google-trends", label: "Google Trends", group: "Pesquisa e dados", icon: TrendingUp, color: "#4285F4" },
+  { category: "ai", id: "google-search-console", label: "Google Search Console", group: "Pesquisa e dados", icon: SiGooglesearchconsole, color: "#458CF5" },
+  { category: "ai", id: "google-analytics", label: "Google Analytics", group: "Pesquisa e dados", icon: SiGoogleanalytics, color: "#E37400" },
+  { category: "ai", id: "google-business", label: "Google Meu Negócio", group: "Pesquisa e dados", icon: Store, color: "#34A853" },
+  { category: "ai", id: "meta-ad-library", label: "Biblioteca de anúncios (Meta)", group: "Pesquisa e dados", icon: SiMeta, color: "#0467DF" },
+
+  // Produção e gestão — design, vídeo e gestão do projeto. Canva e CapCut não
+  // têm logo no simple-icons. Notion já está em Bancos de dados.
+  { category: "ai", id: "canva", label: "Canva", group: "Produção e gestão", icon: Palette, color: "#00C4CC" },
+  { category: "ai", id: "figma", label: "Figma", group: "Produção e gestão", icon: SiFigma, color: "#F24E1E" },
+  { category: "ai", id: "capcut", label: "CapCut", group: "Produção e gestão", icon: Scissors, color: "#000000", mono: true },
+  { category: "ai", id: "clickup", label: "ClickUp", group: "Produção e gestão", icon: SiClickup, color: "#7B68EE" },
 ];
 
 // ---------------------------------------------------------------------------

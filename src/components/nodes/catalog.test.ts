@@ -11,9 +11,20 @@ describe("catálogo", () => {
     }
   });
 
-  it("aba IA tem LLMs, automação e bancos de dados", () => {
+  it("aba IA tem LLMs, automação, bancos de dados, pesquisa e produção", () => {
     const groups = new Set(AI_ITEMS.map((i) => i.group));
-    expect(groups).toEqual(new Set(["LLMs", "Blocos de IA", "Automação", "Bancos de dados"]));
+    expect(groups).toEqual(
+      new Set([
+        "LLMs",
+        "Blocos de IA",
+        "Automação",
+        "Bancos de dados",
+        "Pesquisa e dados",
+        "Produção e gestão",
+      ]),
+    );
+    expect(findCatalogItem("ai", "firecrawl")?.label).toBe("Firecrawl");
+    expect(findCatalogItem("source", "threads-organic")?.group).toBe("Social");
     expect(findCatalogItem("ai", "n8n")?.label).toBe("n8n");
     expect(findCatalogItem("ai", "supabase")?.category).toBe("ai");
   });

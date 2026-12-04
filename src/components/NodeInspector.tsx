@@ -11,6 +11,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ArrangeKind } from "../lib/align";
+import { AREA_COLORS } from "../lib/areas";
+import type { AreaNode, NoteNode } from "../types/funnel";
 import { useFunnelStore } from "../store/funnelStore";
 import { findCatalogItem } from "./nodes/catalog";
 import { ActionDiamond, AiTile, PageThumb, SocialBadge, SourceBadge } from "./nodes/ItemVisual";
@@ -47,7 +49,7 @@ function MultiSelection({ ids }: { ids: string[] }) {
     <aside className="inspector">
       <div className="inspector__field">
         <label>Seleção</label>
-        <div style={{ color: "var(--text)", fontSize: 13 }}>{ids.length} etapas selecionadas</div>
+        <div style={{ color: "var(--text)", fontSize: 13 }}>{ids.length} itens selecionados</div>
       </div>
 
       <div className="inspector__field">
@@ -97,7 +99,87 @@ function MultiSelection({ ids }: { ids: string[] }) {
         onClick={() => onNodesChange(ids.map((id) => ({ type: "remove" as const, id })))}
       >
         <Trash2 size={14} style={{ verticalAlign: -2, marginRight: 6 }} />
-        Remover {ids.length} etapas
+        Remover {ids.length} itens
+      </button>
+    </aside>
+  );
+}
+
+function AreaInspector({ node }: { node: AreaNode }) {
+  const updateNodeData = useFunnelStore((s) => s.updateNodeData);
+  const onNodesChange = useFunnelStore((s) => s.onNodesChange);
+
+  return (
+    <aside className="inspector">
+      <div className="inspector__field">
+        <label htmlFor="area-title">Título da área</label>
+        <input
+          id="area-title"
+          placeholder="Ex: Pesquisa, Squad Heavy User, Produção"
+          value={node.data.title}
+          onChange={(e) => updateNodeData(node.id, { title: e.target.value })}
+        />
+      </div>
+
+      <div className="inspector__field">
+        <label>Cor</label>
+        <div className="inspector__colors">
+          {AREA_COLORS.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              title={c.label}
+              aria-label={c.label}
+              aria-pressed={node.data.color === c.id}
+              className={`inspector__color${node.data.color === c.id ? " active" : ""}`}
+              style={{ "--swatch": c.hex } as React.CSSProperties}
+              onClick={() => updateNodeData(node.id, { color: c.id })}
+            />
+          ))}
+        </div>
+      </div>
+
+      <p className="inspector__empty">
+        Arraste a área pelo título: o que está dentro vai junto. Puxe as bordas pra
+        mudar o tamanho. O botão Organizar e os de alinhar não mexem em áreas.
+      </p>
+
+      <button
+        type="button"
+        className="inspector__delete"
+        onClick={() => onNodesChange([{ type: "remove", id: node.id }])}
+      >
+        <Trash2 size={14} style={{ verticalAlign: -2, marginRight: 6 }} />
+        Remover área (as etapas ficam)
+      </button>
+    </aside>
+  );
+}
+
+function NoteInspector({ node }: { node: NoteNode }) {
+  const updateNodeData = useFunnelStore((s) => s.updateNodeData);
+  const onNodesChange = useFunnelStore((s) => s.onNodesChange);
+
+  return (
+    <aside className="inspector">
+      <div className="inspector__field">
+        <label htmlFor="note-text">Texto da nota</label>
+        <textarea
+          id="note-text"
+          rows={8}
+          placeholder="Explique esse trecho do fluxo..."
+          value={node.data.text}
+          onChange={(e) => updateNodeData(node.id, { text: e.target.value })}
+        />
+      </div>
+
+      <button
+        type="button"
+        className="inspector__delete"
+        onClick={() => onNodesChange([{ type: "remove", id: node.id }])}
+      >
+        <Trash2 size={14} style={{ verticalAlign: -2, marginRight: 6 }} />
+        Remover nota
       </button>
     </aside>
   );
@@ -144,6 +226,9 @@ export function NodeInspector() {
       </aside>
     );
   }
+
+  if (node.type === "area") return <AreaInspector node={node} />;
+  if (node.type === "note") return <NoteInspector node={node} />;
 
   const item = findCatalogItem(node.data.category, node.data.itemId);
 

@@ -11,11 +11,24 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { temporal } from "zundo";
 import { makeId } from "../lib/id";
-import { autoLayout } from "../lib/autoLayout";
 import { arrangeNodes, type ArrangeKind } from "../lib/align";
 import { hiddenNodeIds } from "../lib/collapse";
+import { AREA_DEFAULT_SIZE, layoutSteps, nodesInsideArea } from "../lib/areas";
 import { findCatalogItem, type NodeCategory } from "../components/nodes/catalog";
-import type { FunnelBoard, FunnelFile, StepNode } from "../types/funnel";
+import {
+  FUNNEL_FILE_VERSION,
+  isArea,
+  isStep,
+  type AreaData,
+  type AreaNode,
+  type FunnelBoard,
+  type FunnelFile,
+  type FunnelNode,
+  type NoteData,
+  type NoteNode,
+  type StepData,
+  type StepNode,
+} from "../types/funnel";
 
 function emptyBoard(name: string): FunnelBoard {
   const now = new Date().toISOString();
@@ -52,6 +65,54 @@ function makeNode(
   };
 }
 
+/**
+ * Etapas e notas que cada área está carregando no arraste atual. Fica fora da
+ * store (não é estado de conteúdo): é capturado no primeiro frame do arraste,
+ * pra área não "pescar" etapas por onde passa, e solto quando ela é largada.
+ */
+const carriedByArea = new Map<string, string[]>();
+
+/**
+ * Mudanças de posição extras: quem está dentro de uma área arrastada anda o
+ * mesmo tanto que ela. Etapas que já se movem nesta leva (seleção junto) ficam
+ * de fora, pra não andarem em dobro.
+ */
+function carryAreaContents(
+  changes: NodeChange<FunnelNode>[],
+  nodes: FunnelNode[],
+): NodeChange<FunnelNode>[] {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const moving = new Set(changes.filter((c) => c.type === "position").map((c) => c.id));
+  const extra: NodeChange<FunnelNode>[] = [];
+  for (const c of changes) {
+    if (c.type !== "position") continue;
+    const area = byId.get(c.id);
+    if (!area || !isArea(area)) continue;
+    if (c.dragging && !carriedByArea.has(c.id)) {
+      carriedByArea.set(c.id, nodesInsideArea(c.id, nodes));
+    }
+    const carried = carriedByArea.get(c.id) ?? [];
+    if (c.position) {
+      const dx = c.position.x - area.position.x;
+      const dy = c.position.y - area.position.y;
+      if (dx !== 0 || dy !== 0) {
+        for (const id of carried) {
+          const n = byId.get(id);
+          if (!n || moving.has(id)) continue;
+          moving.add(id);
+          extra.push({
+            type: "position",
+            id,
+            position: { x: n.position.x + dx, y: n.position.y + dy },
+          });
+        }
+      }
+    }
+    if (c.dragging === false) carriedByArea.delete(c.id);
+  }
+  return extra;
+}
+
 interface FunnelStore {
   boards: FunnelBoard[];
   currentBoardId: string;
@@ -74,15 +135,21 @@ interface FunnelStore {
     itemId: string,
     position: { x: number; y: number },
   ) => void;
+  /** Área nova com o canto de cima à esquerda em `position`. */
+  addArea: (position: { x: number; y: number }) => void;
+  addNote: (position: { x: number; y: number }) => void;
   duplicateNode: (id: string) => void;
-  updateNodeData: (id: string, patch: Partial<StepNode["data"]>) => void;
+  updateNodeData: (
+    id: string,
+    patch: Partial<StepData> | Partial<AreaData> | Partial<NoteData>,
+  ) => void;
   selectNode: (id: string | null) => void;
   arrangeSelected: (kind: ArrangeKind) => void;
   toggleCollapse: (id: string) => void;
   selectEdge: (id: string | null) => void;
   organizeBoard: () => void;
 
-  onNodesChange: (changes: NodeChange<StepNode>[]) => void;
+  onNodesChange: (changes: NodeChange<FunnelNode>[]) => void;
   onEdgesChange: (changes: EdgeChange[]) => void;
   onConnect: (connection: Connection) => void;
   setViewport: (viewport: Viewport) => void;
@@ -173,17 +240,53 @@ export const useFunnelStore = create<FunnelStore>()(
         }));
       },
 
+      addArea: (position) => {
+        const area: AreaNode = {
+          id: makeId(),
+          type: "area",
+          position,
+          width: AREA_DEFAULT_SIZE.width,
+          height: AREA_DEFAULT_SIZE.height,
+          data: { title: "Nova área", color: "blue" },
+        };
+        set((s) => ({
+          boards: s.boards.map((b) =>
+            b.id === s.currentBoardId
+              ? { ...b, nodes: [...b.nodes, area], updatedAt: new Date().toISOString() }
+              : b,
+          ),
+          ...selection([area.id]),
+        }));
+      },
+
+      addNote: (position) => {
+        const note: NoteNode = {
+          id: makeId(),
+          type: "note",
+          position,
+          data: { text: "Nova nota" },
+        };
+        set((s) => ({
+          boards: s.boards.map((b) =>
+            b.id === s.currentBoardId
+              ? { ...b, nodes: [...b.nodes, note], updatedAt: new Date().toISOString() }
+              : b,
+          ),
+          ...selection([note.id]),
+        }));
+      },
+
       duplicateNode: (id) => {
         set((s) => {
           const board = s.boards.find((b) => b.id === s.currentBoardId);
           const source = board?.nodes.find((n) => n.id === id);
           if (!board || !source) return s;
-          const copy: StepNode = {
+          const copy = {
             ...source,
             id: makeId(),
             position: { x: source.position.x + 32, y: source.position.y + 32 },
             data: { ...source.data },
-          };
+          } as FunnelNode;
           return {
             ...selection([copy.id]),
             boards: s.boards.map((b) =>
@@ -203,7 +306,7 @@ export const useFunnelStore = create<FunnelStore>()(
                   ...b,
                   updatedAt: new Date().toISOString(),
                   nodes: b.nodes.map((n) =>
-                    n.id === id ? { ...n, data: { ...n.data, ...patch } } : n,
+                    n.id === id ? ({ ...n, data: { ...n.data, ...patch } } as FunnelNode) : n,
                   ),
                 }
               : b,
@@ -221,14 +324,17 @@ export const useFunnelStore = create<FunnelStore>()(
           // Como no MindMeister, abrir/fechar um ramo já reorganiza o funil:
           // sem isso, recolher deixa um buraco e expandir encavala as etapas.
           // A ordem entre irmãos é mantida e Ctrl+Z desfaz.
-          const nodes = autoLayout(
-            board.nodes.map((n) =>
-              n.id === id ? { ...n, data: { ...n.data, collapsed: !n.data.collapsed } } : n,
-            ),
-            board.edges,
+          // Com áreas no funil não reorganiza: o organizador tiraria as etapas
+          // de dentro das áreas. Sem mexer em posição, recolher só esconde e
+          // expandir devolve cada etapa onde estava (não encavala).
+          const toggled = board.nodes.map((n) =>
+            n.id === id && isStep(n)
+              ? { ...n, data: { ...n.data, collapsed: !n.data.collapsed } }
+              : n,
           );
+          const nodes = board.nodes.some(isArea) ? toggled : layoutSteps(toggled, board.edges);
           // Etapa que sumiu não pode continuar selecionada.
-          const hidden = hiddenNodeIds(nodes, board.edges);
+          const hidden = hiddenNodeIds(nodes.filter(isStep), board.edges);
           return {
             ...selection(s.selectedNodeIds.filter((sid) => !hidden.has(sid))),
             boards: s.boards.map((b) =>
@@ -242,7 +348,8 @@ export const useFunnelStore = create<FunnelStore>()(
         set((s) => {
           const board = s.boards.find((b) => b.id === s.currentBoardId);
           if (!board) return s;
-          const moved = arrangeNodes(board.nodes, s.selectedNodeIds, kind);
+          // Alinhar e distribuir valem só pras etapas; áreas e notas ficam paradas.
+          const moved = arrangeNodes(board.nodes.filter(isStep), s.selectedNodeIds, kind);
           if (moved.size === 0) return s;
           return {
             boards: s.boards.map((b) =>
@@ -265,7 +372,7 @@ export const useFunnelStore = create<FunnelStore>()(
         set((s) => ({
           boards: s.boards.map((b) =>
             b.id === s.currentBoardId
-              ? { ...b, nodes: autoLayout(b.nodes, b.edges), updatedAt: new Date().toISOString() }
+              ? { ...b, nodes: layoutSteps(b.nodes, b.edges), updatedAt: new Date().toISOString() }
               : b,
           ),
         }));
@@ -284,9 +391,19 @@ export const useFunnelStore = create<FunnelStore>()(
           // Seleção mora só na store (ver CLAUDE.md): as mudanças "select" do
           // React Flow (clique, Shift+clique, Shift+arrastar) viram a lista de
           // selecionadas e não são gravadas no nó.
-          const selectChanges = changes.filter((c) => c.type === "select");
+          const board = s.boards.find((b) => b.id === s.currentBoardId);
+          const areaIds = new Set(board?.nodes.filter(isArea).map((n) => n.id) ?? []);
+          // Área só entra na seleção por clique no título: a caixa de seleção
+          // (Shift+arrastar) sobre etapas dentro de uma área não leva a área junto.
+          const selecting = changes.filter((c) => c.type === "select" && c.selected);
+          const isBoxSelection = selecting.length > 1;
+          const selectChanges = changes.filter(
+            (c) =>
+              c.type === "select" && !(isBoxSelection && c.selected && areaIds.has(c.id)),
+          );
           const ids = new Set(s.selectedNodeIds);
           for (const c of selectChanges) {
+            if (c.type !== "select") continue;
             if (c.selected) ids.add(c.id);
             else ids.delete(c.id);
           }
@@ -295,7 +412,10 @@ export const useFunnelStore = create<FunnelStore>()(
           const selectionChanged =
             nextIds.length !== s.selectedNodeIds.length ||
             nextIds.some((id, i) => id !== s.selectedNodeIds[i]);
-          const otherChanges = changes.filter((c) => c.type !== "select");
+          const baseChanges = changes.filter((c) => c.type !== "select");
+          const otherChanges = board
+            ? [...baseChanges, ...carryAreaContents(baseChanges, board.nodes)]
+            : baseChanges;
           return {
             ...(selectionChanged
               ? {
@@ -372,7 +492,7 @@ export const useFunnelStore = create<FunnelStore>()(
 
       exportBoard: (id) => {
         const board = get().boards.find((b) => b.id === id) ?? get().currentBoard();
-        return { format: "funnely-board", version: 1, board };
+        return { format: "funnely-board", version: FUNNEL_FILE_VERSION, board };
       },
 
       importBoard: (file) => {

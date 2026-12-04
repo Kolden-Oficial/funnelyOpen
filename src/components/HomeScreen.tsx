@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useFunnelStore } from "../store/funnelStore";
 import { readJsonFile } from "../lib/export";
+import { isStep } from "../types/funnel";
 import type { useFolderSync } from "../hooks/useFolderSync";
 import type { ThemeChoice, useTheme } from "../hooks/useTheme";
 
@@ -180,7 +181,8 @@ export function HomeScreen({
               </div>
               <div className="home__card-name">{b.name}</div>
               <div className="home__card-meta">
-                {b.nodes.length} {b.nodes.length === 1 ? "etapa" : "etapas"} · atualizado{" "}
+                {b.nodes.filter(isStep).length}{" "}
+                {b.nodes.filter(isStep).length === 1 ? "etapa" : "etapas"} · atualizado{" "}
                 {relativeTime(b.updatedAt)}
               </div>
             </div>

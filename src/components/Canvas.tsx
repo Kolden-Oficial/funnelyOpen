@@ -12,11 +12,19 @@ import {
   SelectionMode,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { LayoutGrid } from "lucide-react";
+import { Frame, LayoutGrid, StickyNote } from "lucide-react";
 import { useFunnelStore } from "../store/funnelStore";
 import { nodeTypes } from "./nodes/nodeTypes";
 import { DRAG_MIME, type DragPayload } from "./Palette";
 import { childrenMap, hiddenCounts, hiddenNodeIds } from "../lib/collapse";
+import { AREA_DEFAULT_SIZE } from "../lib/areas";
+import { isArea, isStep } from "../types/funnel";
+
+/**
+ * Áreas ficam atrás de tudo, inclusive das setas. Mesmo selecionada (o React
+ * Flow soma 1000 ao z-index) continua abaixo das etapas.
+ */
+const AREA_Z = -2000;
 
 const defaultEdgeOptions = {
   type: "smoothstep" as const,
@@ -34,6 +42,8 @@ function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | nu
   const addNode = useFunnelStore((s) => s.addNode);
   const selectEdge = useFunnelStore((s) => s.selectEdge);
   const organizeBoard = useFunnelStore((s) => s.organizeBoard);
+  const addArea = useFunnelStore((s) => s.addArea);
+  const addNote = useFunnelStore((s) => s.addNote);
   const setViewport = useFunnelStore((s) => s.setViewport);
   const { screenToFlowPosition, fitView } = useReactFlow();
 
@@ -42,16 +52,23 @@ function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | nu
   // Ramos recolhidos: as etapas escondidas e as setas que chegam/saem delas
   // somem; cada etapa recebe (só aqui, não no board salvo) quantos filhos tem
   // e quantas etapas o seu ramo recolhido esconde, pro botão de +/−.
-  const hidden = useMemo(() => hiddenNodeIds(board.nodes, board.edges), [board.nodes, board.edges]);
+  // Recolher e contar filhos só olha as etapas (áreas e notas não têm seta).
+  const steps = useMemo(() => board.nodes.filter(isStep), [board.nodes]);
+  const hidden = useMemo(() => hiddenNodeIds(steps, board.edges), [steps, board.edges]);
   const branchInfo = useMemo(() => {
-    const children = childrenMap(board.nodes, board.edges);
-    const counts = hiddenCounts(board.nodes, board.edges, hidden);
+    const children = childrenMap(steps, board.edges);
+    const counts = hiddenCounts(steps, board.edges, hidden);
     return { children, counts };
-  }, [board.nodes, board.edges, hidden]);
+  }, [steps, board.edges, hidden]);
 
   const nodes = useMemo(() => {
     const ids = new Set(selectedNodeIds);
     return board.nodes.map((n) => {
+      if (!isStep(n)) {
+        const selected = ids.has(n.id);
+        if (isArea(n)) return { ...n, selected, zIndex: AREA_Z };
+        return selected === Boolean(n.selected) ? n : { ...n, selected };
+      }
       const branchCount = branchInfo.children.get(n.id)?.length ?? 0;
       const hiddenCount = branchInfo.counts.get(n.id) ?? 0;
       const isHidden = hidden.has(n.id);
@@ -106,6 +123,13 @@ function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | nu
     [addNode, screenToFlowPosition],
   );
 
+  /** Ponto do funil que está no meio da tela agora. */
+  const viewCenter = useCallback(() => {
+    const rect = wrapperRef.current?.getBoundingClientRect();
+    if (!rect) return { x: 0, y: 0 };
+    return screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+  }, [screenToFlowPosition, wrapperRef]);
+
   return (
     <div className="canvas" ref={wrapperRef} onDrop={onDrop} onDragOver={(e) => e.preventDefault()}>
       <ReactFlow
@@ -135,7 +159,7 @@ function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | nu
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.4} color="var(--border)" />
         <Controls showInteractive={false} />
-        <Panel position="top-left">
+        <Panel position="top-left" className="canvas__tools">
           <button
             type="button"
             className="canvas__organize-btn"
@@ -147,6 +171,33 @@ function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | nu
           >
             <LayoutGrid size={14} />
             Organizar
+          </button>
+          <button
+            type="button"
+            className="canvas__organize-btn"
+            title="Área com título e cor pra agrupar etapas. Arrastar pelo título leva junto o que está dentro."
+            onClick={() => {
+              const c = viewCenter();
+              addArea({
+                x: c.x - AREA_DEFAULT_SIZE.width / 2,
+                y: c.y - AREA_DEFAULT_SIZE.height / 2,
+              });
+            }}
+          >
+            <Frame size={14} />
+            Área
+          </button>
+          <button
+            type="button"
+            className="canvas__organize-btn"
+            title="Texto solto pra explicar um trecho do fluxo"
+            onClick={() => {
+              const c = viewCenter();
+              addNote({ x: c.x - 60, y: c.y - 16 });
+            }}
+          >
+            <StickyNote size={14} />
+            Nota
           </button>
         </Panel>
         <MiniMap

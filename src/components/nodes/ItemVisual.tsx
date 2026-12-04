@@ -58,7 +58,8 @@ export function SourceBadge({ item, size = 26 }: { item: SourceItem; size?: numb
     glyph = <img src={item.image} alt="" width={size} height={size} />;
   } else if (item.icon) {
     const Icon = item.icon;
-    glyph = <Icon size={glyphSize} color={item.color} strokeWidth={2.25} />;
+    // Marca preta (`mono`) usa a cor do texto do tema, senão some no modo escuro.
+    glyph = <Icon size={glyphSize} color={item.mono ? "currentColor" : item.color} strokeWidth={2.25} />;
   }
 
   // Logo própria já vem com o círculo/cor embutidos — sem anel translúcido por cima.
@@ -74,7 +75,9 @@ export function SourceBadge({ item, size = 26 }: { item: SourceItem; size?: numb
     <span className="source-badge" style={{ width: size, height: size }}>
       <span
         className="source-badge__ring"
-        style={{ background: `color-mix(in srgb, ${item.color} 22%, transparent)` }}
+        style={{
+          background: `color-mix(in srgb, ${item.mono ? "var(--text)" : item.color} 22%, transparent)`,
+        }}
       >
         {glyph}
       </span>

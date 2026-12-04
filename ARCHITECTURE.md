@@ -39,7 +39,9 @@ Postgres pros boards, RLS por usuário, Docker pro deploy. Não antes disso.
 
 `mcp/server.ts` expõe pro agente: `list_catalog_items`, `list_boards`,
 `get_board`, `create_board`, `rename_board`, `delete_board`, `add_node`,
-`connect_nodes`. Ele lê/escreve boards como `.json` em `~/.funnely/boards/`
+`connect_nodes`, `add_area`, `add_note`. Áreas e notas são nós com
+`type: "area"`/`"note"` no mesmo `board.nodes` das etapas; `connect_nodes`
+recusa ligar neles. Arquivo na versão 2; a 1 (só etapas) continua sendo lida. Ele lê/escreve boards como `.json` em `~/.funnely/boards/`
 — o MESMO formato de arquivo que `Toolbar.tsx` exporta/importa.
 
 O app web sincroniza com essa pasta via **File System Access API**
@@ -97,7 +99,7 @@ src/
     useUndoRedo.ts          expõe o histórico do zundo (ver funnelStore.ts)
     useKeyboardShortcuts.ts Delete/Backspace, Cmd/Ctrl+D, Cmd/Ctrl+Z
 mcp/
-  server.ts                server MCP (tools: list/create/get board, add_node, connect_nodes)
+  server.ts                server MCP (tools: list/create/get board, add_node, connect_nodes, add_area, add_note)
   store.ts                 leitura/escrita dos arquivos ~/.funnely/boards/*.json
   catalogIds.ts             cópia derivada (id/label/group) do catálogo, pro Node puro
 src-tauri/

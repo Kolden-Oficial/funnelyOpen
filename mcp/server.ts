@@ -11,6 +11,7 @@ import {
   boardsDir,
   deleteBoard,
   emptyBoard,
+  isStepRecord,
   listBoards,
   makeId,
   readBoard,
@@ -30,6 +31,7 @@ function errorText(message: string) {
 }
 
 const categorySchema = z.enum(["source", "page", "action", "ai", "social"]);
+const areaColorSchema = z.enum(["blue", "green", "amber", "rose", "violet", "slate"]);
 
 server.registerTool(
   "list_catalog_items",
@@ -49,7 +51,7 @@ server.registerTool(
   "list_boards",
   {
     title: "Listar funis",
-    description: "Lista os funis (boards) salvos, com contagem de nós e edges.",
+    description: "Lista os funis (boards) salvos, com contagem de etapas, áreas, notas e edges.",
     inputSchema: {},
   },
   async () => {
@@ -59,7 +61,9 @@ server.registerTool(
         id: b.id,
         name: b.name,
         updatedAt: b.updatedAt,
-        nodes: b.nodes.length,
+        nodes: b.nodes.filter(isStepRecord).length,
+        areas: b.nodes.filter((n) => n.type === "area").length,
+        notes: b.nodes.filter((n) => n.type === "note").length,
         edges: b.edges.length,
       })),
     );
@@ -70,7 +74,8 @@ server.registerTool(
   "get_board",
   {
     title: "Ver um funil completo",
-    description: "Retorna o board inteiro (nós, edges, posições) em JSON.",
+    description:
+      'Retorna o board inteiro em JSON: etapas (type "step"), áreas (type "area", com título, cor e width/height), notas (type "note", com texto), edges e posições.',
     inputSchema: { boardId: z.string() },
   },
   async ({ boardId }) => {
@@ -148,7 +153,7 @@ server.registerTool(
       );
     }
     const catalogEntry = CATALOG_IDS.find((i) => i.category === category && i.id === itemId)!;
-    const count = board.nodes.length;
+    const count = board.nodes.filter(isStepRecord).length;
     const nodeId = makeId();
     board.nodes.push({
       id: nodeId,
@@ -169,10 +174,63 @@ server.registerTool(
 );
 
 server.registerTool(
+  "add_area",
+  {
+    title: "Adicionar área a um funil",
+    description:
+      'Adiciona uma área (frame): retângulo de fundo com título e cor pra agrupar etapas, tipo "Pesquisa" ou "Produção". x/y é o canto de cima à esquerda. Etapas cujo centro cai dentro do retângulo andam junto quando a área é arrastada no app. Áreas não têm conexão.',
+    inputSchema: {
+      boardId: z.string(),
+      title: z.string(),
+      color: areaColorSchema.optional(),
+      x: z.number(),
+      y: z.number(),
+      width: z.number().min(200).optional(),
+      height: z.number().min(120).optional(),
+    },
+  },
+  async ({ boardId, title, color, x, y, width, height }) => {
+    const board = await readBoard(boardId);
+    if (!board) return errorText(`Board "${boardId}" não encontrado.`);
+    const nodeId = makeId();
+    board.nodes.push({
+      id: nodeId,
+      type: "area",
+      position: { x, y },
+      width: width ?? 520,
+      height: height ?? 340,
+      data: { title, color: color ?? "blue" },
+    });
+    board.updatedAt = new Date().toISOString();
+    await writeBoard(board);
+    return text({ nodeId });
+  },
+);
+
+server.registerTool(
+  "add_note",
+  {
+    title: "Adicionar nota a um funil",
+    description: "Adiciona um texto solto no canvas, pra explicar um trecho do fluxo. Notas não têm conexão.",
+    inputSchema: { boardId: z.string(), text: z.string().min(1), x: z.number(), y: z.number() },
+  },
+  async ({ boardId, text: noteText, x, y }) => {
+    const board = await readBoard(boardId);
+    if (!board) return errorText(`Board "${boardId}" não encontrado.`);
+    const nodeId = makeId();
+    board.nodes.push({ id: nodeId, type: "note", position: { x, y }, data: { text: noteText } });
+    board.updatedAt = new Date().toISOString();
+    await writeBoard(board);
+    return text({ nodeId });
+  },
+);
+
+server.registerTool(
   "connect_nodes",
   {
     title: "Conectar duas etapas",
-    description: "Cria uma seta de sourceNodeId para targetNodeId dentro do mesmo board.",
+    description:
+      "Cria uma seta de sourceNodeId para targetNodeId dentro do mesmo board. Só liga etapas: áreas e notas não aceitam seta.",
     inputSchema: { boardId: z.string(), sourceNodeId: z.string(), targetNodeId: z.string() },
   },
   async ({ boardId, sourceNodeId, targetNodeId }) => {
@@ -181,6 +239,10 @@ server.registerTool(
     const ids = new Set(board.nodes.map((n) => n.id));
     if (!ids.has(sourceNodeId) || !ids.has(targetNodeId)) {
       return errorText("sourceNodeId ou targetNodeId não existe nesse board.");
+    }
+    const stepIds = new Set(board.nodes.filter(isStepRecord).map((n) => n.id));
+    if (!stepIds.has(sourceNodeId) || !stepIds.has(targetNodeId)) {
+      return errorText("Seta só liga etapas. Áreas e notas não têm conexão.");
     }
     const edgeId = makeId();
     board.edges.push({ id: edgeId, source: sourceNodeId, target: targetNodeId });

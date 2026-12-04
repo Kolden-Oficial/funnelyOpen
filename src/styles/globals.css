@@ -612,6 +612,7 @@ button {
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
+  color: var(--text);
 }
 
 .source-badge__ring {
@@ -860,4 +861,111 @@ button {
 .inspector__delete:hover {
   background: color-mix(in srgb, var(--danger) 12%, transparent);
   border-color: var(--danger);
+}
+
+/* ---------- Ferramentas do canvas (Organizar, Área, Nota) ---------- */
+
+.canvas__tools {
+  display: flex;
+  gap: 6px;
+}
+
+/* ---------- Área (frame) ---------- */
+
+/* O miolo da área deixa o clique passar pro canvas: arrastar o fundo e
+   Shift+arrastar pra selecionar etapas continuam funcionando lá dentro.
+   O React Flow põe pointer-events inline no nó, daí o !important. */
+.react-flow__node-area {
+  pointer-events: none !important;
+}
+
+.area-node {
+  width: 100%;
+  height: 100%;
+  border: 1.5px dashed color-mix(in srgb, var(--area-color) 65%, transparent);
+  background: color-mix(in srgb, var(--area-color) 8%, transparent);
+  border-radius: 18px;
+}
+
+.area-node.selected {
+  border-style: solid;
+  border-color: var(--area-color);
+}
+
+.area-node__title {
+  pointer-events: all;
+  display: inline-block;
+  max-width: calc(100% - 24px);
+  margin: 12px 0 0 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--area-color) 18%, var(--bg-elevated));
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: grab;
+}
+
+.area-node__handle,
+.area-node__line {
+  pointer-events: all;
+}
+
+.area-node__handle {
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 3px !important;
+}
+
+/* ---------- Nota ---------- */
+
+.note-node {
+  max-width: 320px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note-node:hover {
+  border-color: var(--border);
+}
+
+.note-node.selected {
+  border-color: var(--accent);
+}
+
+.note-node--empty {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+/* ---------- Inspector: cores da área ---------- */
+
+.inspector__colors {
+  display: flex;
+  gap: 8px;
+}
+
+.inspector__color {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  outline: 1px solid var(--border);
+  background: var(--swatch);
+  cursor: pointer;
+}
+
+.inspector__color.active {
+  border-color: var(--bg-elevated);
+  outline: 2px solid var(--swatch);
 }

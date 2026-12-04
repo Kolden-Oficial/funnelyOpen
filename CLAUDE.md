@@ -30,6 +30,11 @@ atual do projeto.
   `itemId` (aponta pro catálogo) + `label`/`notes`/`url` (editáveis, o
   `label` começa igual ao do catálogo mas pode mudar).
 - **Edge / conexão** — a seta entre duas etapas, indica a ordem do fluxo.
+- **Área / nota** — nós que não são etapa, no mesmo `board.nodes`
+  (`type: "area"` ou `"note"`, ver `FunnelNode` em `types/funnel.ts`). Área
+  é o retângulo de fundo com título e cor; nota é texto solto. Não têm seta,
+  não entram no organizador, no recolher nem no alinhar (filtrar com
+  `isStep` antes de chamar `autoLayout`/`collapse`/`align`).
 
 ## Decisões cravadas (não reabrir sem motivo novo)
 

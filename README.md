@@ -30,10 +30,12 @@ cliente, arrastando etapas.
     mensageria, offline...), com logo de marca real quando existe.
   - **Pages** — 15 miniaturas de página (landing, checkout, upsell, obrigado...).
   - **Actions** — 22 eventos de conversão (compra, formulário, clique...).
-  - **IA** — 44 itens pra desenhar o fluxo de IA junto do funil: LLMs (OpenAI,
+  - **IA** — 57 itens pra desenhar o fluxo de IA junto do funil: LLMs (OpenAI,
     Claude, Gemini...), blocos de IA (agente, prompt, RAG, memória...),
-    automação (n8n, Make, Zapier, webhook...) e bancos de dados (Supabase,
-    PostgreSQL, Redis...).
+    automação (n8n, Make, Zapier, webhook...), bancos de dados (Supabase,
+    PostgreSQL, Redis...), pesquisa e dados (Firecrawl, Exa, Apify, Tavily,
+    Google Trends, Search Console, Analytics, Meu Negócio, Biblioteca de
+    anúncios da Meta) e produção e gestão (Canva, Figma, CapCut, ClickUp).
   - **Social** — 77 formatos de rede social, um grupo por rede: Instagram
     (Feed, Carrossel, Reels, Stories, Live, Direct...), Facebook, WhatsApp,
     TikTok, YouTube, LinkedIn, X, Threads, Pinterest, Kwai, Snapchat,
@@ -46,9 +48,16 @@ cliente, arrastando etapas.
   esconde tudo que sai dela (vira +N); clicar de novo reabre.
 - **Organizar** — organizador em árvore: cada ramo fica junto e centrado na
   etapa de onde sai.
+- **Áreas e notas** — o botão **Área** cria um retângulo de fundo com título
+  e cor (6 opções) pra agrupar etapas, tipo "Pesquisa" ou "Produção". Arrastar
+  pelo título leva junto o que está dentro; as bordas redimensionam. O botão
+  **Nota** cria um texto solto pra explicar um trecho. Os dois se editam no
+  painel da direita e não têm seta. Organizar, recolher e alinhar só mexem
+  nas etapas (com área no funil, recolher um ramo não reorganiza nada).
 - **Múltiplos funis** por sessão — criar, duplicar, renomear, excluir.
 - **Export/import** — `.json` (leva o funil pra outra máquina) e `.png`
-  (manda pro cliente).
+  (manda pro cliente). O `.json` sai na versão 2 (com áreas e notas); arquivos
+  da versão 1 continuam abrindo.
 - **Tema claro/escuro/sistema**, persistido.
 - **Server MCP** (`npm run mcp`) — deixa um agente de IA criar e editar
   funil por conta própria, via uma pasta em disco compartilhada com o app
@@ -80,7 +89,7 @@ npm run mcp         # server MCP (stdio) — ver "Automação via agente" abaixo
 ## Automação via agente (MCP)
 
 O server em `mcp/server.ts` expõe ferramentas (`create_board`, `add_node`,
-`connect_nodes`, `list_catalog_items`...) que deixam um agente de IA montar
+`connect_nodes`, `add_area`, `add_note`, `list_catalog_items`...) que deixam um agente de IA montar
 funil sozinho. Ele lê/escreve boards como `.json` em `~/.funnely/boards/` —
 o mesmo formato que o botão **Exportar** do app gera.
 
