@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 
 export interface StepNodeData {
-  category: "source" | "page" | "action";
+  category: "source" | "page" | "action" | "ai";
   itemId: string;
   label: string;
   notes: string;

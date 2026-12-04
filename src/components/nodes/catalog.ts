@@ -23,6 +23,34 @@ import SiGmail from "@icons-pack/react-simple-icons/icons/SiGmail";
 import SiSpotify from "@icons-pack/react-simple-icons/icons/SiSpotify";
 import SiSnapchat from "@icons-pack/react-simple-icons/icons/SiSnapchat";
 import SiGooglemaps from "@icons-pack/react-simple-icons/icons/SiGooglemaps";
+import SiClaude from "@icons-pack/react-simple-icons/icons/SiClaude";
+import SiGooglegemini from "@icons-pack/react-simple-icons/icons/SiGooglegemini";
+import SiMistralai from "@icons-pack/react-simple-icons/icons/SiMistralai";
+import SiDeepseek from "@icons-pack/react-simple-icons/icons/SiDeepseek";
+import SiMeta from "@icons-pack/react-simple-icons/icons/SiMeta";
+import SiOllama from "@icons-pack/react-simple-icons/icons/SiOllama";
+import SiPerplexity from "@icons-pack/react-simple-icons/icons/SiPerplexity";
+import SiOpenrouter from "@icons-pack/react-simple-icons/icons/SiOpenrouter";
+import SiHuggingface from "@icons-pack/react-simple-icons/icons/SiHuggingface";
+import SiElevenlabs from "@icons-pack/react-simple-icons/icons/SiElevenlabs";
+import SiLangchain from "@icons-pack/react-simple-icons/icons/SiLangchain";
+import SiN8n from "@icons-pack/react-simple-icons/icons/SiN8n";
+import SiMake from "@icons-pack/react-simple-icons/icons/SiMake";
+import SiZapier from "@icons-pack/react-simple-icons/icons/SiZapier";
+import SiWhatsapp from "@icons-pack/react-simple-icons/icons/SiWhatsapp";
+import SiChatwoot from "@icons-pack/react-simple-icons/icons/SiChatwoot";
+import SiSupabase from "@icons-pack/react-simple-icons/icons/SiSupabase";
+import SiPostgresql from "@icons-pack/react-simple-icons/icons/SiPostgresql";
+import SiMysql from "@icons-pack/react-simple-icons/icons/SiMysql";
+import SiMongodb from "@icons-pack/react-simple-icons/icons/SiMongodb";
+import SiRedis from "@icons-pack/react-simple-icons/icons/SiRedis";
+import SiFirebase from "@icons-pack/react-simple-icons/icons/SiFirebase";
+import SiSqlite from "@icons-pack/react-simple-icons/icons/SiSqlite";
+import SiNeon from "@icons-pack/react-simple-icons/icons/SiNeon";
+import SiAirtable from "@icons-pack/react-simple-icons/icons/SiAirtable";
+import SiGooglesheets from "@icons-pack/react-simple-icons/icons/SiGooglesheets";
+import SiNotion from "@icons-pack/react-simple-icons/icons/SiNotion";
+import SiQdrant from "@icons-pack/react-simple-icons/icons/SiQdrant";
 import {
   Search,
   Compass,
@@ -74,10 +102,25 @@ import {
   AppWindow,
   ShoppingCart,
   Tag,
+  Sparkles,
+  Zap,
+  Cpu,
+  MessageSquareText,
+  BookOpenText,
+  Layers,
+  Brain,
+  Wrench,
+  Split,
+  UserCheck,
+  Webhook,
+  Globe,
+  Clock,
+  Database,
+  Boxes,
   type LucideIcon,
 } from "lucide-react";
 
-export type NodeCategory = "source" | "page" | "action";
+export type NodeCategory = "source" | "page" | "action" | "ai";
 
 type IconComponent = ComponentType<{
   size?: number;
@@ -117,7 +160,18 @@ export interface ActionItem {
   color: string;
 }
 
-export type CatalogItem = SourceItem | PageItem | ActionItem;
+export interface AiItem {
+  category: "ai";
+  id: string;
+  label: string;
+  group: string;
+  icon: IconComponent;
+  color: string;
+  /** Marca de cor preta: o glifo segue a cor do texto do tema (some no fundo escuro se for #000). */
+  mono?: boolean;
+}
+
+export type CatalogItem = SourceItem | PageItem | ActionItem | AiItem;
 
 // ---------------------------------------------------------------------------
 // Sources — de onde o tráfego vem. Ícone de marca quando existe no pacote de
@@ -273,10 +327,71 @@ export const ACTIONS: ActionItem[] = [
   { category: "action", id: "add-tag", label: "Add Tag", group: "Custom Actions", icon: Tag, color: "#F97316" },
 ];
 
+// ---------------------------------------------------------------------------
+// IA — LLMs, blocos de um fluxo de IA, automação e bancos de dados, pra
+// desenhar o fluxo de IA junto do funil (quadrado arredondado). Marcas sem logo
+// no simple-icons (OpenAI, Groq, Grok, Pinecone) usam ícone lucide + cor da marca.
+// ---------------------------------------------------------------------------
+
+export const AI_ITEMS: AiItem[] = [
+  // LLMs
+  { category: "ai", id: "openai", label: "OpenAI (GPT)", group: "LLMs", icon: Sparkles, color: "#10A37F" },
+  { category: "ai", id: "claude", label: "Claude", group: "LLMs", icon: SiClaude, color: "#D97757" },
+  { category: "ai", id: "gemini", label: "Gemini", group: "LLMs", icon: SiGooglegemini, color: "#8E75B2" },
+  { category: "ai", id: "mistral", label: "Mistral", group: "LLMs", icon: SiMistralai, color: "#FA520F" },
+  { category: "ai", id: "deepseek", label: "DeepSeek", group: "LLMs", icon: SiDeepseek, color: "#4D6BFE" },
+  { category: "ai", id: "llama", label: "Llama (Meta)", group: "LLMs", icon: SiMeta, color: "#0467DF" },
+  { category: "ai", id: "grok", label: "Grok", group: "LLMs", icon: Zap, color: "#000000", mono: true },
+  { category: "ai", id: "perplexity", label: "Perplexity", group: "LLMs", icon: SiPerplexity, color: "#1FB8CD" },
+  { category: "ai", id: "groq", label: "Groq", group: "LLMs", icon: Cpu, color: "#F55036" },
+  { category: "ai", id: "openrouter", label: "OpenRouter", group: "LLMs", icon: SiOpenrouter, color: "#6566F1" },
+  { category: "ai", id: "ollama", label: "Ollama (local)", group: "LLMs", icon: SiOllama, color: "#000000", mono: true },
+  { category: "ai", id: "huggingface", label: "Hugging Face", group: "LLMs", icon: SiHuggingface, color: "#FF9D00" },
+  { category: "ai", id: "elevenlabs", label: "ElevenLabs (voz)", group: "LLMs", icon: SiElevenlabs, color: "#000000", mono: true },
+
+  // Blocos de IA
+  { category: "ai", id: "ai-agent", label: "Agente de IA", group: "Blocos de IA", icon: Bot, color: "#8B5CF6" },
+  { category: "ai", id: "prompt", label: "Prompt", group: "Blocos de IA", icon: MessageSquareText, color: "#6366F1" },
+  { category: "ai", id: "knowledge-base", label: "Base de conhecimento (RAG)", group: "Blocos de IA", icon: BookOpenText, color: "#0EA5E9" },
+  { category: "ai", id: "embeddings", label: "Embeddings", group: "Blocos de IA", icon: Layers, color: "#14B8A6" },
+  { category: "ai", id: "memory", label: "Memória", group: "Blocos de IA", icon: Brain, color: "#EC4899" },
+  { category: "ai", id: "tool-mcp", label: "Ferramenta / MCP", group: "Blocos de IA", icon: Wrench, color: "#F97316" },
+  { category: "ai", id: "classifier", label: "Classificador", group: "Blocos de IA", icon: Split, color: "#EAB308" },
+  { category: "ai", id: "human-review", label: "Revisão humana", group: "Blocos de IA", icon: UserCheck, color: "#22C55E" },
+  { category: "ai", id: "langchain", label: "LangChain", group: "Blocos de IA", icon: SiLangchain, color: "#1C3C3C", mono: true },
+
+  // Automação
+  { category: "ai", id: "n8n", label: "n8n", group: "Automação", icon: SiN8n, color: "#EA4B71" },
+  { category: "ai", id: "make", label: "Make", group: "Automação", icon: SiMake, color: "#6D00CC" },
+  { category: "ai", id: "zapier", label: "Zapier", group: "Automação", icon: SiZapier, color: "#FF4F00" },
+  { category: "ai", id: "webhook", label: "Webhook", group: "Automação", icon: Webhook, color: "#C73A63" },
+  { category: "ai", id: "http-request", label: "Requisição HTTP", group: "Automação", icon: Globe, color: "#3B82F6" },
+  { category: "ai", id: "schedule", label: "Agendamento", group: "Automação", icon: Clock, color: "#64748B" },
+  { category: "ai", id: "whatsapp", label: "WhatsApp", group: "Automação", icon: SiWhatsapp, color: "#25D366" },
+  { category: "ai", id: "chatwoot", label: "Chatwoot", group: "Automação", icon: SiChatwoot, color: "#1F93FF" },
+
+  // Bancos de dados
+  { category: "ai", id: "supabase", label: "Supabase", group: "Bancos de dados", icon: SiSupabase, color: "#3FCF8E" },
+  { category: "ai", id: "postgresql", label: "PostgreSQL", group: "Bancos de dados", icon: SiPostgresql, color: "#4169E1" },
+  { category: "ai", id: "mysql", label: "MySQL", group: "Bancos de dados", icon: SiMysql, color: "#4479A1" },
+  { category: "ai", id: "mongodb", label: "MongoDB", group: "Bancos de dados", icon: SiMongodb, color: "#47A248" },
+  { category: "ai", id: "redis", label: "Redis", group: "Bancos de dados", icon: SiRedis, color: "#FF4438" },
+  { category: "ai", id: "firebase", label: "Firebase", group: "Bancos de dados", icon: SiFirebase, color: "#DD2C00" },
+  { category: "ai", id: "neon", label: "Neon", group: "Bancos de dados", icon: SiNeon, color: "#00E599" },
+  { category: "ai", id: "sqlite", label: "SQLite", group: "Bancos de dados", icon: SiSqlite, color: "#0F80CC" },
+  { category: "ai", id: "airtable", label: "Airtable", group: "Bancos de dados", icon: SiAirtable, color: "#18BFFF" },
+  { category: "ai", id: "google-sheets", label: "Google Sheets", group: "Bancos de dados", icon: SiGooglesheets, color: "#34A853" },
+  { category: "ai", id: "notion", label: "Notion", group: "Bancos de dados", icon: SiNotion, color: "#000000", mono: true },
+  { category: "ai", id: "qdrant", label: "Qdrant", group: "Bancos de dados", icon: SiQdrant, color: "#DC244C" },
+  { category: "ai", id: "pinecone", label: "Pinecone", group: "Bancos de dados", icon: Boxes, color: "#000000", mono: true },
+  { category: "ai", id: "database", label: "Banco de dados", group: "Bancos de dados", icon: Database, color: "#64748B" },
+];
+
 const BY_CATEGORY: Record<NodeCategory, CatalogItem[]> = {
   source: SOURCES,
   page: PAGES,
   action: ACTIONS,
+  ai: AI_ITEMS,
 };
 
 export function getCatalog(category: NodeCategory): CatalogItem[] {

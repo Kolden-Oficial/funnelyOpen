@@ -3,7 +3,7 @@
 // componentes de ícone, que não existem fora de um bundler. Se mudar o catálogo
 // da app, atualizar este arquivo junto: (regex a partir de catalog.ts, ver
 // ARCHITECTURE.md).
-export type NodeCategory = "source" | "page" | "action";
+export type NodeCategory = "source" | "page" | "action" | "ai";
 
 export interface CatalogIdEntry {
   category: NodeCategory;
@@ -123,6 +123,50 @@ export const CATALOG_IDS: CatalogIdEntry[] = [
   { category: "action", id: "popup-action", label: "Popup", group: "Custom Actions" },
   { category: "action", id: "add-to-cart", label: "Add To Cart", group: "Custom Actions" },
   { category: "action", id: "add-tag", label: "Add Tag", group: "Custom Actions" },
+  { category: "ai", id: "openai", label: "OpenAI (GPT)", group: "LLMs" },
+  { category: "ai", id: "claude", label: "Claude", group: "LLMs" },
+  { category: "ai", id: "gemini", label: "Gemini", group: "LLMs" },
+  { category: "ai", id: "mistral", label: "Mistral", group: "LLMs" },
+  { category: "ai", id: "deepseek", label: "DeepSeek", group: "LLMs" },
+  { category: "ai", id: "llama", label: "Llama (Meta)", group: "LLMs" },
+  { category: "ai", id: "grok", label: "Grok", group: "LLMs" },
+  { category: "ai", id: "perplexity", label: "Perplexity", group: "LLMs" },
+  { category: "ai", id: "groq", label: "Groq", group: "LLMs" },
+  { category: "ai", id: "openrouter", label: "OpenRouter", group: "LLMs" },
+  { category: "ai", id: "ollama", label: "Ollama (local)", group: "LLMs" },
+  { category: "ai", id: "huggingface", label: "Hugging Face", group: "LLMs" },
+  { category: "ai", id: "elevenlabs", label: "ElevenLabs (voz)", group: "LLMs" },
+  { category: "ai", id: "ai-agent", label: "Agente de IA", group: "Blocos de IA" },
+  { category: "ai", id: "prompt", label: "Prompt", group: "Blocos de IA" },
+  { category: "ai", id: "knowledge-base", label: "Base de conhecimento (RAG)", group: "Blocos de IA" },
+  { category: "ai", id: "embeddings", label: "Embeddings", group: "Blocos de IA" },
+  { category: "ai", id: "memory", label: "Memória", group: "Blocos de IA" },
+  { category: "ai", id: "tool-mcp", label: "Ferramenta / MCP", group: "Blocos de IA" },
+  { category: "ai", id: "classifier", label: "Classificador", group: "Blocos de IA" },
+  { category: "ai", id: "human-review", label: "Revisão humana", group: "Blocos de IA" },
+  { category: "ai", id: "langchain", label: "LangChain", group: "Blocos de IA" },
+  { category: "ai", id: "n8n", label: "n8n", group: "Automação" },
+  { category: "ai", id: "make", label: "Make", group: "Automação" },
+  { category: "ai", id: "zapier", label: "Zapier", group: "Automação" },
+  { category: "ai", id: "webhook", label: "Webhook", group: "Automação" },
+  { category: "ai", id: "http-request", label: "Requisição HTTP", group: "Automação" },
+  { category: "ai", id: "schedule", label: "Agendamento", group: "Automação" },
+  { category: "ai", id: "whatsapp", label: "WhatsApp", group: "Automação" },
+  { category: "ai", id: "chatwoot", label: "Chatwoot", group: "Automação" },
+  { category: "ai", id: "supabase", label: "Supabase", group: "Bancos de dados" },
+  { category: "ai", id: "postgresql", label: "PostgreSQL", group: "Bancos de dados" },
+  { category: "ai", id: "mysql", label: "MySQL", group: "Bancos de dados" },
+  { category: "ai", id: "mongodb", label: "MongoDB", group: "Bancos de dados" },
+  { category: "ai", id: "redis", label: "Redis", group: "Bancos de dados" },
+  { category: "ai", id: "firebase", label: "Firebase", group: "Bancos de dados" },
+  { category: "ai", id: "neon", label: "Neon", group: "Bancos de dados" },
+  { category: "ai", id: "sqlite", label: "SQLite", group: "Bancos de dados" },
+  { category: "ai", id: "airtable", label: "Airtable", group: "Bancos de dados" },
+  { category: "ai", id: "google-sheets", label: "Google Sheets", group: "Bancos de dados" },
+  { category: "ai", id: "notion", label: "Notion", group: "Bancos de dados" },
+  { category: "ai", id: "qdrant", label: "Qdrant", group: "Bancos de dados" },
+  { category: "ai", id: "pinecone", label: "Pinecone", group: "Bancos de dados" },
+  { category: "ai", id: "database", label: "Banco de dados", group: "Bancos de dados" },
 ];
 
 export function isValidCatalogId(category: NodeCategory, id: string): boolean {

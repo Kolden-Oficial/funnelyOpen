@@ -1,5 +1,26 @@
 import type { ReactNode } from "react";
-import type { ActionItem, PageItem, SourceItem } from "./catalog";
+import type { ActionItem, AiItem, PageItem, SourceItem } from "./catalog";
+
+/** Item de IA/automação/dados: quadrado arredondado com a cor da marca. */
+export function AiTile({ item, size = 26 }: { item: AiItem; size?: number }) {
+  const Icon = item.icon;
+  // Marca preta (`mono`) usa a cor do texto do tema, senão some no modo escuro.
+  const glyphColor = item.mono ? "currentColor" : item.color;
+  const tint = item.mono ? "var(--text)" : item.color;
+  return (
+    <span
+      className="ai-tile"
+      style={{
+        width: size,
+        height: size,
+        background: `color-mix(in srgb, ${tint} 16%, transparent)`,
+        borderColor: `color-mix(in srgb, ${tint} 38%, transparent)`,
+      }}
+    >
+      <Icon size={Math.round(size * 0.56)} color={glyphColor} strokeWidth={2.25} />
+    </span>
+  );
+}
 
 export function SourceBadge({ item, size = 26 }: { item: SourceItem; size?: number }) {
   const glyphSize = Math.round(size * 0.55);

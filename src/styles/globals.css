@@ -700,6 +700,16 @@ button {
   border-radius: var(--radius-sm);
 }
 
+/* Item da aba IA: quadrado arredondado (fundo e borda tingidos pela marca em AiTile). */
+.ai-tile {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 28%;
+  border: 1px solid transparent;
+  color: var(--text);
+}
+
 .action-diamond {
   width: 34px;
   height: 34px;

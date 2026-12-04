@@ -76,14 +76,14 @@ src/
   components/
     HomeScreen.tsx        galeria de todos os funis — tela de entrada
     Toolbar.tsx           nome do board, undo/redo, export, tema, voltar pra Home
-    Palette.tsx           3 abas (Sources/Pages/Actions), busca, grid por grupo
+    Palette.tsx           4 abas (Sources/Pages/Actions/IA), busca, grid por grupo
     Canvas.tsx            wrapper do React Flow (drop, connect, viewport, organizar)
     NodeInspector.tsx      painel de edição da etapa OU da conexão selecionada
     nodes/
-      catalog.ts          catálogo completo: 72 sources + 15 pages + 22 actions
+      catalog.ts          catálogo completo: 73 sources + 15 pages + 22 actions + 44 itens de IA
       brandIcons.tsx       4 logos vendorizadas (sem lib de ícone dinâmica)
-      ItemVisual.tsx       SourceBadge / PageThumb / ActionDiamond (visual por categoria)
-      StepNode.tsx        nó do canvas — despacha pra um dos 3 visuais acima
+      ItemVisual.tsx       SourceBadge / PageThumb / ActionDiamond / AiTile (visual por categoria)
+      StepNode.tsx        nó do canvas — despacha pra um dos 4 visuais acima
   lib/
     export.ts             download de PNG/JSON, leitura de JSON importado
     id.ts                 geração de id (crypto.randomUUID nativo)
