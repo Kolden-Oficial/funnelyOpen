@@ -39,6 +39,9 @@ cliente, arrastando etapas.
     TikTok, YouTube, LinkedIn, X, Threads, Pinterest, Kwai, Snapchat,
     Telegram, Discord, Reddit, Twitch, Bluesky e um grupo Blog (blog, post,
     newsletter, WordPress, Medium, Substack).
+- **Seleção múltipla** — Shift+clique soma/tira etapas, Shift+arrastar no
+  fundo seleciona várias; o painel da direita alinha (esquerda, centro,
+  direita, topo, meio, base) e organiza em linha ou em coluna com espaço igual.
 - **Múltiplos funis** por sessão — criar, duplicar, renomear, excluir.
 - **Export/import** — `.json` (leva o funil pra outra máquina) e `.png`
   (manda pro cliente).

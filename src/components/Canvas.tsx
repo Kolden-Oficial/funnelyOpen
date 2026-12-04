@@ -9,6 +9,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
   MarkerType,
+  SelectionMode,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { LayoutGrid } from "lucide-react";
@@ -25,15 +26,24 @@ const defaultEdgeOptions = {
 function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | null> }) {
   const board = useFunnelStore((s) => s.currentBoard());
   const selectedEdgeId = useFunnelStore((s) => s.selectedEdgeId);
+  const selectedNodeIds = useFunnelStore((s) => s.selectedNodeIds);
   const onNodesChange = useFunnelStore((s) => s.onNodesChange);
   const onEdgesChange = useFunnelStore((s) => s.onEdgesChange);
   const onConnect = useFunnelStore((s) => s.onConnect);
   const addNode = useFunnelStore((s) => s.addNode);
-  const selectNode = useFunnelStore((s) => s.selectNode);
   const selectEdge = useFunnelStore((s) => s.selectEdge);
   const organizeBoard = useFunnelStore((s) => s.organizeBoard);
   const setViewport = useFunnelStore((s) => s.setViewport);
   const { screenToFlowPosition, fitView } = useReactFlow();
+
+  // A seleção vem da store; o React Flow só recebe o reflexo dela, assim
+  // arrastar uma etapa selecionada leva todas as outras selecionadas junto.
+  const nodes = useMemo(() => {
+    const ids = new Set(selectedNodeIds);
+    return board.nodes.map((n) =>
+      ids.has(n.id) === Boolean(n.selected) ? n : { ...n, selected: ids.has(n.id) },
+    );
+  }, [board.nodes, selectedNodeIds]);
 
   const edges = useMemo(
     () =>
@@ -66,7 +76,7 @@ function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | nu
     <div className="canvas" ref={wrapperRef} onDrop={onDrop} onDragOver={(e) => e.preventDefault()}>
       <ReactFlow
         key={board.id}
-        nodes={board.nodes}
+        nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
         defaultEdgeOptions={defaultEdgeOptions}
@@ -75,12 +85,15 @@ function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | nu
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onMoveEnd={(_, viewport) => setViewport(viewport)}
-        onNodeClick={(_, node) => selectNode(node.id)}
         onEdgeClick={(_, edge) => selectEdge(edge.id)}
-        onPaneClick={() => {
-          selectNode(null);
-          selectEdge(null);
-        }}
+        onPaneClick={() => selectEdge(null)}
+        // Shift+clique soma/tira uma etapa da seleção; Shift+arrastar no fundo
+        // desenha a caixa de seleção (basta encostar na etapa).
+        multiSelectionKeyCode="Shift"
+        selectionKeyCode="Shift"
+        selectionMode={SelectionMode.Partial}
+        // Delete/Backspace ficam com useKeyboardShortcuts, que já apaga a seleção toda.
+        deleteKeyCode={null}
         fitView={!board.viewport}
         minZoom={0.2}
         maxZoom={2}

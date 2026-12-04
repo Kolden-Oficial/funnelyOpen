@@ -5,7 +5,7 @@ import { ActionDiamond, AiTile, PageThumb, SocialBadge, SourceBadge } from "./It
 import type { StepNode as StepNodeType } from "../../types/funnel";
 
 export function StepNode({ id, data }: NodeProps<StepNodeType>) {
-  const isSelected = useFunnelStore((s) => s.selectedNodeId === id);
+  const isSelected = useFunnelStore((s) => s.selectedNodeIds.includes(id));
   const item = findCatalogItem(data.category, data.itemId);
   const selectedClass = isSelected ? " selected" : "";
 

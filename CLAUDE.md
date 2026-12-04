@@ -39,10 +39,13 @@ atual do projeto.
 - CSS puro com custom properties em `globals.css`, não Tailwind — app
   pequeno, tokens em `:root` já dão o controle de dark/editorial que o
   padrão pede.
-- Seleção de nó no canvas é *sempre* lida da store (`selectedNodeId`),
-  nunca do estado interno `selected` do React Flow — os dois divergem
-  (React Flow tem seleção própria por clique) e isso já causou um bug real
-  (anel de seleção não batendo com o Inspector).
+- Seleção de nó no canvas é *sempre* lida da store (`selectedNodeIds`, e
+  `selectedNodeId` só quando há uma), nunca do estado interno `selected` do
+  React Flow — os dois divergem (React Flow tem seleção própria por clique) e
+  isso já causou um bug real (anel de seleção não batendo com o Inspector).
+  As mudanças `select` do React Flow (Shift+clique, Shift+arrastar) viram a
+  lista na store e não são gravadas no nó; o Canvas devolve `selected` pro
+  React Flow a partir da store.
 - `tsconfig.app.json`/`tsconfig.node.json` precisam de `noEmit: true`
   mesmo sendo `composite: true` — sem isso, `tsc -b` (rodado no build e no
   pre-commit) esparrama `.js`/`.d.ts` compilado dentro de `src/`.

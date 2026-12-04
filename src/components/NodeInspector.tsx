@@ -1,11 +1,112 @@
-import { Trash2 } from "lucide-react";
+import {
+  AlignCenterHorizontal,
+  AlignCenterVertical,
+  AlignEndHorizontal,
+  AlignEndVertical,
+  AlignHorizontalDistributeCenter,
+  AlignStartHorizontal,
+  AlignStartVertical,
+  AlignVerticalDistributeCenter,
+  Trash2,
+  type LucideIcon,
+} from "lucide-react";
+import type { ArrangeKind } from "../lib/align";
 import { useFunnelStore } from "../store/funnelStore";
 import { findCatalogItem } from "./nodes/catalog";
 import { ActionDiamond, AiTile, PageThumb, SocialBadge, SourceBadge } from "./nodes/ItemVisual";
 
+const ALIGN: { kind: ArrangeKind; title: string; icon: LucideIcon }[] = [
+  { kind: "left", title: "Alinhar à esquerda", icon: AlignStartVertical },
+  { kind: "center-x", title: "Centralizar na horizontal", icon: AlignCenterVertical },
+  { kind: "right", title: "Alinhar à direita", icon: AlignEndVertical },
+  { kind: "top", title: "Alinhar no topo", icon: AlignStartHorizontal },
+  { kind: "center-y", title: "Centralizar na vertical", icon: AlignCenterHorizontal },
+  { kind: "bottom", title: "Alinhar embaixo", icon: AlignEndHorizontal },
+];
+
+const DISTRIBUTE: { kind: ArrangeKind; title: string; label: string; icon: LucideIcon }[] = [
+  {
+    kind: "distribute-x",
+    title: "Espaçar igualmente lado a lado",
+    label: "Em linha",
+    icon: AlignHorizontalDistributeCenter,
+  },
+  {
+    kind: "distribute-y",
+    title: "Espaçar igualmente uma embaixo da outra",
+    label: "Em coluna",
+    icon: AlignVerticalDistributeCenter,
+  },
+];
+
+function MultiSelection({ ids }: { ids: string[] }) {
+  const arrangeSelected = useFunnelStore((s) => s.arrangeSelected);
+  const onNodesChange = useFunnelStore((s) => s.onNodesChange);
+
+  return (
+    <aside className="inspector">
+      <div className="inspector__field">
+        <label>Seleção</label>
+        <div style={{ color: "var(--text)", fontSize: 13 }}>{ids.length} etapas selecionadas</div>
+      </div>
+
+      <div className="inspector__field">
+        <label>Alinhar</label>
+        <div className="inspector__align">
+          {ALIGN.map(({ kind, title, icon: Icon }) => (
+            <button
+              key={kind}
+              type="button"
+              className="inspector__align-btn"
+              title={title}
+              aria-label={title}
+              onClick={() => arrangeSelected(kind)}
+            >
+              <Icon size={16} />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="inspector__field">
+        <label>Organizar</label>
+        <div className="inspector__distribute">
+          {DISTRIBUTE.map(({ kind, title, label, icon: Icon }) => (
+            <button
+              key={kind}
+              type="button"
+              className="inspector__align-btn inspector__align-btn--wide"
+              title={title}
+              onClick={() => arrangeSelected(kind)}
+            >
+              <Icon size={16} />
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p className="inspector__empty">
+        Shift+clique soma ou tira uma etapa da seleção. Shift+arrastar no fundo
+        seleciona várias de uma vez. Arraste qualquer uma pra mover todas.
+      </p>
+
+      <button
+        type="button"
+        className="inspector__delete"
+        onClick={() => onNodesChange(ids.map((id) => ({ type: "remove" as const, id })))}
+      >
+        <Trash2 size={14} style={{ verticalAlign: -2, marginRight: 6 }} />
+        Remover {ids.length} etapas
+      </button>
+    </aside>
+  );
+}
+
 export function NodeInspector() {
   const selectedNodeId = useFunnelStore((s) => s.selectedNodeId);
   const selectedEdgeId = useFunnelStore((s) => s.selectedEdgeId);
+  const selectedNodeIds = useFunnelStore((s) => s.selectedNodeIds);
   const board = useFunnelStore((s) => s.currentBoard());
   const updateNodeData = useFunnelStore((s) => s.updateNodeData);
   const onNodesChange = useFunnelStore((s) => s.onNodesChange);
@@ -13,6 +114,8 @@ export function NodeInspector() {
 
   const node = board.nodes.find((n) => n.id === selectedNodeId);
   const edge = board.edges.find((e) => e.id === selectedEdgeId);
+
+  if (selectedNodeIds.length > 1) return <MultiSelection ids={selectedNodeIds} />;
 
   if (edge) {
     return (
@@ -35,7 +138,8 @@ export function NodeInspector() {
       <aside className="inspector">
         <p className="inspector__empty">
           Selecione uma etapa no canvas pra editar nome, link e observações — o que vai
-          aparecer aqui é o que você mostra pro cliente.
+          aparecer aqui é o que você mostra pro cliente. Segure Shift pra selecionar
+          várias e alinhar.
         </p>
       </aside>
     );

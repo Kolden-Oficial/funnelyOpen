@@ -12,6 +12,7 @@ import { persist } from "zustand/middleware";
 import { temporal } from "zundo";
 import { makeId } from "../lib/id";
 import { autoLayout } from "../lib/autoLayout";
+import { arrangeNodes, type ArrangeKind } from "../lib/align";
 import { findCatalogItem, type NodeCategory } from "../components/nodes/catalog";
 import type { FunnelBoard, FunnelFile, StepNode } from "../types/funnel";
 
@@ -25,6 +26,14 @@ function emptyBoard(name: string): FunnelBoard {
     nodes: [],
     edges: [],
     viewport: null,
+  };
+}
+
+/** Estado de seleção a partir da lista de etapas selecionadas. */
+function selection(ids: string[]) {
+  return {
+    selectedNodeIds: ids,
+    selectedNodeId: ids.length === 1 ? ids[0]! : null,
   };
 }
 
@@ -45,7 +54,10 @@ function makeNode(
 interface FunnelStore {
   boards: FunnelBoard[];
   currentBoardId: string;
+  /** Etapa aberta no Inspector: só quando há exatamente uma selecionada. */
   selectedNodeId: string | null;
+  /** Todas as etapas selecionadas (clique, Shift+clique ou Shift+arrastar). */
+  selectedNodeIds: string[];
   selectedEdgeId: string | null;
 
   currentBoard: () => FunnelBoard;
@@ -64,6 +76,7 @@ interface FunnelStore {
   duplicateNode: (id: string) => void;
   updateNodeData: (id: string, patch: Partial<StepNode["data"]>) => void;
   selectNode: (id: string | null) => void;
+  arrangeSelected: (kind: ArrangeKind) => void;
   selectEdge: (id: string | null) => void;
   organizeBoard: () => void;
 
@@ -85,6 +98,7 @@ export const useFunnelStore = create<FunnelStore>()(
       boards: [INITIAL_BOARD],
       currentBoardId: INITIAL_BOARD.id,
       selectedNodeId: null,
+      selectedNodeIds: [],
       selectedEdgeId: null,
 
       currentBoard: () => {
@@ -143,7 +157,7 @@ export const useFunnelStore = create<FunnelStore>()(
         });
       },
 
-      selectBoard: (id) => set({ currentBoardId: id, selectedNodeId: null }),
+      selectBoard: (id) => set({ currentBoardId: id, ...selection([]) }),
 
       addNode: (category, itemId, position) => {
         const node = makeNode(category, itemId, position);
@@ -153,7 +167,7 @@ export const useFunnelStore = create<FunnelStore>()(
               ? { ...b, nodes: [...b.nodes, node], updatedAt: new Date().toISOString() }
               : b,
           ),
-          selectedNodeId: node.id,
+          ...selection([node.id]),
         }));
       },
 
@@ -169,7 +183,7 @@ export const useFunnelStore = create<FunnelStore>()(
             data: { ...source.data },
           };
           return {
-            selectedNodeId: copy.id,
+            ...selection([copy.id]),
             boards: s.boards.map((b) =>
               b.id === board.id
                 ? { ...b, nodes: [...b.nodes, copy], updatedAt: new Date().toISOString() }
@@ -195,8 +209,31 @@ export const useFunnelStore = create<FunnelStore>()(
         }));
       },
 
-      selectNode: (id) => set({ selectedNodeId: id, selectedEdgeId: null }),
-      selectEdge: (id) => set({ selectedEdgeId: id, selectedNodeId: null }),
+      selectNode: (id) => set(selection(id ? [id] : [])),
+      selectEdge: (id) => set({ ...selection([]), selectedEdgeId: id }),
+
+      arrangeSelected: (kind) => {
+        set((s) => {
+          const board = s.boards.find((b) => b.id === s.currentBoardId);
+          if (!board) return s;
+          const moved = arrangeNodes(board.nodes, s.selectedNodeIds, kind);
+          if (moved.size === 0) return s;
+          return {
+            boards: s.boards.map((b) =>
+              b.id === board.id
+                ? {
+                    ...b,
+                    updatedAt: new Date().toISOString(),
+                    nodes: b.nodes.map((n) => {
+                      const position = moved.get(n.id);
+                      return position ? { ...n, position } : n;
+                    }),
+                  }
+                : b,
+            ),
+          };
+        });
+      },
 
       organizeBoard: () => {
         set((s) => ({
@@ -218,16 +255,37 @@ export const useFunnelStore = create<FunnelStore>()(
           const isContentChange = changes.some(
             (c) => c.type !== "dimensions" && c.type !== "select",
           );
+          // Seleção mora só na store (ver CLAUDE.md): as mudanças "select" do
+          // React Flow (clique, Shift+clique, Shift+arrastar) viram a lista de
+          // selecionadas e não são gravadas no nó.
+          const selectChanges = changes.filter((c) => c.type === "select");
+          const ids = new Set(s.selectedNodeIds);
+          for (const c of selectChanges) {
+            if (c.selected) ids.add(c.id);
+            else ids.delete(c.id);
+          }
+          for (const id of removedIds) ids.delete(id);
+          const nextIds = [...ids];
+          const selectionChanged =
+            nextIds.length !== s.selectedNodeIds.length ||
+            nextIds.some((id, i) => id !== s.selectedNodeIds[i]);
+          const otherChanges = changes.filter((c) => c.type !== "select");
           return {
-            selectedNodeId: removedIds.has(s.selectedNodeId ?? "")
-              ? null
-              : s.selectedNodeId,
+            ...(selectionChanged
+              ? {
+                  ...selection(nextIds),
+                  selectedEdgeId: nextIds.length > 0 ? null : s.selectedEdgeId,
+                }
+              : {}),
             boards: s.boards.map((b) =>
               b.id === s.currentBoardId
                 ? {
                     ...b,
                     updatedAt: isContentChange ? new Date().toISOString() : b.updatedAt,
-                    nodes: applyNodeChanges(changes, b.nodes),
+                    nodes:
+                      otherChanges.length > 0
+                        ? applyNodeChanges(otherChanges, b.nodes)
+                        : b.nodes,
                     edges:
                       removedIds.size > 0
                         ? b.edges.filter(
