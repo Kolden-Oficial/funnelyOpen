@@ -1,6 +1,18 @@
 import type { ComponentType } from "react";
 import boraAutomatizarIcon from "../../assets/bora-automatizar.png";
 import { AmazonIcon, LinkedinIcon, SalesforceIcon, SlackIcon } from "./brandIcons";
+import {
+  AgentIcon,
+  AwarenessIcon,
+  BuyingStageIcon,
+  FounderIcon,
+  HandoffIcon,
+  JourneyIcon,
+  MetricsIcon,
+  OrchestratorIcon,
+  QualityCheckIcon,
+  SkillIcon,
+} from "./agentIcons";
 import SiFacebook from "@icons-pack/react-simple-icons/icons/SiFacebook";
 import SiGoogle from "@icons-pack/react-simple-icons/icons/SiGoogle";
 import SiInstagram from "@icons-pack/react-simple-icons/icons/SiInstagram";
@@ -414,6 +426,20 @@ export const AI_ITEMS: AiItem[] = [
   { category: "ai", id: "classifier", label: "Classificador", group: "Blocos de IA", icon: Split, color: "#EAB308" },
   { category: "ai", id: "human-review", label: "Revisão humana", group: "Blocos de IA", icon: UserCheck, color: "#22C55E" },
   { category: "ai", id: "langchain", label: "LangChain", group: "Blocos de IA", icon: SiLangchain, color: "#1C3C3C", mono: true },
+
+  // Time de agentes — pra desenhar um time de IA (quem orquestra, quem é agente,
+  // que habilidade cada um tem, o que um entrega ao outro). Ícones desenhados à
+  // mão em agentIcons.tsx: nenhuma lib já usada tem esses conceitos.
+  { category: "ai", id: "founder", label: "Fundador (humano)", group: "Time de agentes", icon: FounderIcon, color: "#FF3D22" },
+  { category: "ai", id: "orchestrator", label: "Orquestrador", group: "Time de agentes", icon: OrchestratorIcon, color: "#2563EB" },
+  { category: "ai", id: "agent", label: "Agente", group: "Time de agentes", icon: AgentIcon, color: "#7C3AED" },
+  { category: "ai", id: "skill", label: "Habilidade", group: "Time de agentes", icon: SkillIcon, color: "#F59E0B" },
+  { category: "ai", id: "handoff", label: "Contrato de entrega", group: "Time de agentes", icon: HandoffIcon, color: "#64748B" },
+  { category: "ai", id: "quality-check", label: "Verificador de qualidade", group: "Time de agentes", icon: QualityCheckIcon, color: "#16A34A" },
+  { category: "ai", id: "metrics-dashboard", label: "Painel de métricas", group: "Time de agentes", icon: MetricsIcon, color: "#0891B2" },
+  { category: "ai", id: "customer-journey", label: "Jornada do cliente", group: "Time de agentes", icon: JourneyIcon, color: "#DB2777" },
+  { category: "ai", id: "awareness-level", label: "Nível de consciência", group: "Time de agentes", icon: AwarenessIcon, color: "#9333EA" },
+  { category: "ai", id: "buying-stage", label: "Estágio de compra", group: "Time de agentes", icon: BuyingStageIcon, color: "#EA580C" },
 
   // Automação
   { category: "ai", id: "n8n", label: "n8n", group: "Automação", icon: SiN8n, color: "#EA4B71" },

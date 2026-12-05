@@ -17,6 +17,7 @@ describe("catálogo", () => {
       new Set([
         "LLMs",
         "Blocos de IA",
+        "Time de agentes",
         "Automação",
         "Bancos de dados",
         "Pesquisa e dados",
@@ -27,6 +28,8 @@ describe("catálogo", () => {
     expect(findCatalogItem("source", "threads-organic")?.group).toBe("Social");
     expect(findCatalogItem("ai", "n8n")?.label).toBe("n8n");
     expect(findCatalogItem("ai", "supabase")?.category).toBe("ai");
+    expect(findCatalogItem("ai", "agent")?.label).toBe("Agente");
+    expect(findCatalogItem("ai", "skill")?.group).toBe("Time de agentes");
   });
 
   it("aba Social tem as redes com formatos e fecha com Blog", () => {
