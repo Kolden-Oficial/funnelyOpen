@@ -969,3 +969,26 @@ button {
   border-color: var(--bg-elevated);
   outline: 2px solid var(--swatch);
 }
+
+/* ---------- Controles do React Flow (zoom, enquadrar) ---------- */
+
+/* Sem isso os botões usam o padrão claro do React Flow e viram um bloco
+   branco no tema escuro. As variáveis --xy-* são o ponto de ajuste oficial. */
+.react-flow {
+  --xy-controls-button-background-color: var(--bg-elevated);
+  --xy-controls-button-background-color-hover: var(--surface-hover);
+  --xy-controls-button-color: var(--text-muted);
+  --xy-controls-button-color-hover: var(--text);
+  --xy-controls-button-border-color: var(--border);
+  --xy-controls-box-shadow: var(--shadow-card);
+}
+
+.react-flow__controls {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none;
+}
