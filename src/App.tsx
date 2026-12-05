@@ -6,6 +6,7 @@ import { NodeInspector } from "./components/NodeInspector";
 import { HomeScreen } from "./components/HomeScreen";
 import { useFunnelStore } from "./store/funnelStore";
 import { useFolderSync } from "./hooks/useFolderSync";
+import { useCloudSync } from "./hooks/useCloudSync";
 import { useTheme } from "./hooks/useTheme";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { useUndoRedo } from "./hooks/useUndoRedo";
@@ -16,6 +17,7 @@ export function App() {
   const selectBoard = useFunnelStore((s) => s.selectBoard);
   const nodeCount = useFunnelStore((s) => s.currentBoard().nodes.length);
   const folderSync = useFolderSync();
+  const cloud = useCloudSync();
   const theme = useTheme();
   const undoRedo = useUndoRedo();
   const [view, setView] = useState<"home" | "canvas">("home");
@@ -25,6 +27,7 @@ export function App() {
     return (
       <HomeScreen
         folderSync={folderSync}
+        cloud={cloud}
         theme={theme}
         onOpen={(boardId) => {
           selectBoard(boardId);
@@ -40,6 +43,7 @@ export function App() {
         wrapperRef={wrapperRef}
         theme={theme}
         undoRedo={undoRedo}
+        cloud={cloud}
         onGoHome={() => setView("home")}
       />
       <Palette

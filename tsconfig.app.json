@@ -24,5 +24,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["src"]
+  "include": ["src", "shared/boardMarkdown.ts", "api/_lib/auth.ts"]
 }

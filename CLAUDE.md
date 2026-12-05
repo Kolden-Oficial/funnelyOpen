@@ -5,9 +5,10 @@ com o cliente numa call. Réplica fiel da camada "Map" do Funnelytics — as
 3 abas (Sources/Pages/Actions) da paleta, mais uma aba IA (LLMs, automação,
 bancos de dados) pra desenhar fluxos de IA junto do funil e uma aba Social
 (formatos de cada rede, tipo Instagram Stories, mais Blog) — sem forecast nem analytics. Uso
-pessoal, sem multi-usuário, com uma porta pra automação: um server MCP
-(`mcp/server.ts`) deixa um agente criar/editar funil direto, via uma pasta
-em disco compartilhada com o app.
+pessoal, sem multi-usuário, com portas pra automação: um server MCP local
+(`mcp/server.ts`) deixa um agente criar/editar funil via uma pasta em disco
+compartilhada com o app, e no site publicado os funis ficam no servidor,
+legíveis por LLM em Markdown e por um MCP remoto (`api/mcp.ts`).
 
 Ver `ARCHITECTURE.md` pra stack e decisões. Ver `MEMORY.md` pra estado
 atual do projeto.
@@ -38,9 +39,15 @@ atual do projeto.
 
 ## Decisões cravadas (não reabrir sem motivo novo)
 
-- Sem backend/DB/auth pro uso normal do app — ver `ARCHITECTURE.md` seção
-  "O que NÃO tem". A sincronização com agente via MCP usa arquivo em disco
-  (File System Access API), não uma API de rede — continua sem servidor.
+- Sem banco de dados nem contas. O app funciona inteiro só com o navegador;
+  o servidor é opcional: funções da Vercel em `api/` guardam cada funil como
+  arquivo no Vercel Blob, atrás de uma senha única (Basic Auth) e de uma
+  chave de LLM (Bearer). Ver "Funis no servidor" em `ARCHITECTURE.md`.
+- Funil só sai do navegador por lápide do servidor mais nova que a última
+  edição local, nunca por "sumiu da lista" (`src/lib/cloudSync.ts`). Mexer
+  nessa regra pode apagar mapa do usuário.
+- `shared/` e `api/_lib/auth.ts` sem import relativo: Vite, Node puro (MCP
+  local) e funções da Vercel pedem extensão de import diferente.
 - CSS puro com custom properties em `globals.css`, não Tailwind — app
   pequeno, tokens em `:root` já dão o controle de dark/editorial que o
   padrão pede.

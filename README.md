@@ -62,8 +62,11 @@ cliente, arrastando etapas.
 - **Server MCP** (`npm run mcp`) — deixa um agente de IA criar e editar
   funil por conta própria, via uma pasta em disco compartilhada com o app
   (sincronizada no navegador via File System Access API).
+- **Funis no servidor** (opcional, na Vercel) — os funis ficam guardados no
+  site, atrás de senha, e uma LLM lê cada um em Markdown pelo link ou pelo
+  MCP remoto. Botão **Copiar p/ LLM** no canvas copia o funil em Markdown.
 
-Tudo roda no navegador. Sem servidor, sem conta, sem tracking.
+Sem o servidor configurado, tudo roda no navegador. Sem conta, sem tracking.
 
 ## Rodando localmente
 
@@ -101,13 +104,39 @@ importar manualmente com o botão **Importar**.
 Registrar o server num cliente MCP (Claude Code, etc.): aponte pro comando
 `node mcp/server.ts` com o diretório de trabalho na raiz deste repo.
 
+## Funis no servidor e leitura por LLM
+
+No deploy da Vercel, com um Blob store ligado ao projeto e estas variáveis
+de ambiente:
+
+| Variável | Pra quê |
+|---|---|
+| `BASIC_AUTH_PASSWORD` | senha do site (o navegador pede uma vez) |
+| `BASIC_AUTH_USER` | usuário da senha, opcional (padrão `kolden`) |
+| `FUNNELY_API_KEY` | chave das LLMs e agentes, mandada como `Authorization: Bearer` |
+| `BLOB_READ_WRITE_TOKEN` | criada sozinha ao ligar o Blob store ao projeto |
+
+Com isso o app salva cada funil no servidor (status no topo da tela) e:
+
+```bash
+# Lista os funis, com o link de cada um
+curl -H "Authorization: Bearer $FUNNELY_API_KEY" https://funnel.kolden.app.br/api/boards
+
+# Um funil em Markdown, pronto pra uma LLM entender o fluxo
+curl -H "Authorization: Bearer $FUNNELY_API_KEY" "https://funnel.kolden.app.br/api/boards/<id>?format=md"
+
+# MCP remoto (listar, ler, criar e editar funis) no Claude Code
+claude mcp add --transport http funnely https://funnel.kolden.app.br/api/mcp \
+  --header "Authorization: Bearer $FUNNELY_API_KEY"
+```
+
 ## Stack
 
 React 19 + TypeScript strict + Vite · [React Flow](https://reactflow.dev)
 pro canvas · [Zustand](https://zustand-demo.pmnd.rs) pro estado ·
 [Model Context Protocol](https://modelcontextprotocol.io) pro server de
-automação. Zero dependência de rede em runtime — até a fonte (Sora) vem
-empacotada local, pra funcionar numa call com wifi ruim.
+automação. Sem o servidor, zero dependência de rede em runtime: até a fonte
+(Sora) vem empacotada local, pra funcionar numa call com wifi ruim.
 
 Detalhes de arquitetura e decisões em [`ARCHITECTURE.md`](ARCHITECTURE.md).
 

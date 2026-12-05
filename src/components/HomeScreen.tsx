@@ -15,6 +15,8 @@ import { useFunnelStore } from "../store/funnelStore";
 import { readJsonFile } from "../lib/export";
 import { isStep } from "../types/funnel";
 import type { useFolderSync } from "../hooks/useFolderSync";
+import type { useCloudSync } from "../hooks/useCloudSync";
+import { CloudStatusButton } from "./CloudStatusButton";
 import type { ThemeChoice, useTheme } from "../hooks/useTheme";
 
 const THEME_OPTIONS: { choice: ThemeChoice; icon: typeof Sun; title: string }[] = [
@@ -38,10 +40,12 @@ function relativeTime(iso: string): string {
 export function HomeScreen({
   onOpen,
   folderSync,
+  cloud,
   theme,
 }: {
   onOpen: (boardId: string) => void;
   folderSync: ReturnType<typeof useFolderSync>;
+  cloud: ReturnType<typeof useCloudSync>;
   theme: ReturnType<typeof useTheme>;
 }) {
   const boards = useFunnelStore((s) => s.boards);
@@ -67,6 +71,8 @@ export function HomeScreen({
       <header className="home__header">
         <span className="toolbar__brand">Funnely</span>
         <span className="toolbar__spacer" />
+
+        <CloudStatusButton cloud={cloud} />
 
         {folderSync.status !== "unsupported" && folderSync.isDesktop && (
           <span className="toolbar__btn" title={`Sincronizado com ${folderSync.folderName}`}>

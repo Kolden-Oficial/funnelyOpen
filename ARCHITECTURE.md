@@ -21,16 +21,45 @@ com o cliente. Uso pessoal: sem login, sem backend, sem multi-tenant.
 
 ### O que NÃO tem, de propósito
 
-- **Sem backend HTTP, sem DB, sem auth.** O board vive no `localStorage` do
-  navegador por padrão, se exporta/importa como `.json`, e opcionalmente
-  sincroniza com uma pasta em disco (pro MCP) — tudo sem servidor de rede.
-- **Sem Docker.** Não existe processo de servidor pra containerizar — é uma
-  SPA estática. Deploy é `npm run build` + subir a pasta `dist/` em
-  qualquer host estático (Vercel/Netlify/Cloudflare Pages), ou nem isso:
-  dá pra rodar só localmente. O server MCP roda à parte (`npm run mcp`),
-  não faz parte do deploy do site.
+- **Sem banco de dados nem contas.** O board vive no `localStorage` do
+  navegador, se exporta/importa como `.json`, e opcionalmente sincroniza com
+  uma pasta em disco (pro MCP local). No site publicado existe uma API
+  pequena (ver "Funis no servidor" abaixo) que guarda cada funil como um
+  arquivo no Vercel Blob, atrás de uma senha só. Continua sem multiusuário.
+- **Sem Docker.** A parte de servidor são funções da Vercel em `api/`, sem
+  processo próprio pra containerizar. Fora da Vercel o app roda como SPA
+  estática (`dist/`) e segue funcionando só com o navegador. O server MCP
+  local roda à parte (`npm run mcp`).
 - **Sem forecast/analytics** (as outras duas camadas do Funnelytics). Fora
   de escopo — isso aqui é só a camada de planejamento visual.
+
+### Funis no servidor (funnel.kolden.app.br)
+
+Pra um funil existir fora do navegador e uma LLM conseguir ler o fluxo:
+
+- `api/boards` (GET lista, com lápides `{ id, deletedAt }`) e
+  `api/boards/[id]` (GET JSON ou `?format=md`, PUT, DELETE). Cada funil é
+  `funnely/boards/<id>.json` no Vercel Blob privado, no formato do
+  "Exportar JSON". Apagar grava `funnely/deleted/<id>.json`.
+- `api/mcp.ts`: MCP remoto (Streamable HTTP, sem sessão) com as mesmas
+  ferramentas do MCP local, que moram em `shared/boardTools.ts`.
+- `shared/boardMarkdown.ts`: o funil virado árvore indentada em Markdown.
+  Usado pela API, pelos dois MCPs e pelo botão "Copiar p/ LLM".
+- `middleware.ts`: Basic Auth no site inteiro (`BASIC_AUTH_USER`, padrão
+  `kolden`, e `BASIC_AUTH_PASSWORD`). Aceita também `Authorization: Bearer
+  <FUNNELY_API_KEY>`, a chave das LLMs. Sem `BASIC_AUTH_PASSWORD` o site
+  fica aberto como antes. Sem senha nem chave, a API responde 503 e o app
+  mostra "Só neste navegador".
+- `src/hooks/useCloudSync.ts`: o app consulta o servidor ao abrir, ao voltar
+  pra aba (no máximo a cada 30s) e no clique do status; sobe o que mudou 5s
+  depois da última edição. Não fica consultando em intervalo fixo porque
+  cada `list`/`put` é operação paga no Blob.
+- Regra de exclusão: funil só sai do navegador quando há lápide mais nova
+  que a última edição local. Funil que só não aparece na lista é mandado de
+  volta pro servidor. Regras puras e testadas em `src/lib/cloudSync.ts`.
+- Os arquivos de `shared/` e `api/_lib/auth.ts` não têm import relativo: o
+  Vite, o Node puro do MCP local e as funções da Vercel pedem extensões de
+  import diferentes. O que eles precisam chega por parâmetro.
 
 Se algum dia isso virar produto multi-usuário, essas peças entram: auth,
 Postgres pros boards, RLS por usuário, Docker pro deploy. Não antes disso.

@@ -1,5 +1,22 @@
 # MEMORY
 
+## Estado atual (2026-12-04)
+
+Funis no servidor: API em `api/` (Vercel Functions + Vercel Blob privado),
+MCP remoto em `api/mcp.ts`, Basic Auth no site todo via `middleware.ts`.
+As ferramentas MCP saíram de `mcp/server.ts` pra `shared/boardTools.ts` e
+servem os dois MCPs. Markdown pra LLM em `shared/boardMarkdown.ts`, também
+no botão "Copiar p/ LLM". App sincroniza via `useCloudSync` (status no topo).
+
+Verificado: typecheck, lint, 46 testes, build, e o fluxo do app contra um
+servidor simulado no navegador (baixar, subir, edição com espera de 5s,
+lápide). **Não verificado ainda na Vercel**: funções com import `.js`
+apontando pra `.ts`, Routing Middleware fora do Next e o MCP remoto. Precisa
+de um deploy de preview com o Blob store e as variáveis.
+
+Custo: cada consulta da lista lê todos os funis (um `get` por funil) e cada
+salvamento é um `put`. Por isso não há consulta periódica.
+
 ## Estado atual (2026-09-16)
 
 Home screen (galeria de funis, ordenada por mais recente) virou a tela de

@@ -1,6 +1,8 @@
-import { type RefObject } from "react";
+import { useState, type RefObject } from "react";
 import {
   ArrowLeft,
+  Check,
+  ClipboardCopy,
   FileJson,
   ImageDown,
   Monitor,
@@ -13,6 +15,34 @@ import { useFunnelStore } from "../store/funnelStore";
 import { downloadJson, downloadPng } from "../lib/export";
 import type { ThemeChoice, useTheme } from "../hooks/useTheme";
 import type { useUndoRedo } from "../hooks/useUndoRedo";
+import type { useCloudSync } from "../hooks/useCloudSync";
+import { boardToMarkdown } from "../../shared/boardMarkdown";
+import { findCatalogItem, type NodeCategory } from "./nodes/catalog";
+import { CloudStatusButton } from "./CloudStatusButton";
+
+/** Plano B quando a API de área de transferência é negada (página sem foco, http). */
+function copyWithTextarea(text: string): boolean {
+  const el = document.createElement("textarea");
+  el.value = text;
+  el.setAttribute("readonly", "");
+  el.style.position = "fixed";
+  el.style.opacity = "0";
+  document.body.appendChild(el);
+  el.select();
+  try {
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    el.remove();
+  }
+}
+
+/** Nome e grupo do item no catálogo, pro Markdown dizer "Facebook Ad (Paid)". */
+function describeItem(category: string, itemId: string) {
+  const item = findCatalogItem(category as NodeCategory, itemId);
+  return item ? { label: item.label, group: item.group } : undefined;
+}
 
 const THEME_OPTIONS: { choice: ThemeChoice; icon: typeof Sun; title: string }[] = [
   { choice: "light", icon: Sun, title: "Tema claro" },
@@ -24,15 +54,35 @@ export function Toolbar({
   wrapperRef,
   theme,
   undoRedo,
+  cloud,
   onGoHome,
 }: {
   wrapperRef: RefObject<HTMLDivElement | null>;
   theme: ReturnType<typeof useTheme>;
   undoRedo: ReturnType<typeof useUndoRedo>;
+  cloud: ReturnType<typeof useCloudSync>;
   onGoHome: () => void;
 }) {
   const board = useFunnelStore((s) => s.currentBoard());
   const { renameBoard, exportBoard } = useFunnelStore.getState();
+  const [copied, setCopied] = useState(false);
+
+  async function copyForLlm() {
+    const markdown = boardToMarkdown(board, describeItem);
+    let ok: boolean;
+    try {
+      await navigator.clipboard.writeText(markdown);
+      ok = true;
+    } catch {
+      ok = copyWithTextarea(markdown);
+    }
+    if (!ok) {
+      alert("O navegador não deixou copiar. Tente de novo com a página em foco.");
+      return;
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }
 
   return (
     <header className="toolbar">
@@ -69,6 +119,17 @@ export function Toolbar({
 
       <span className="toolbar__spacer" />
 
+      <CloudStatusButton cloud={cloud} compact />
+
+      <button
+        type="button"
+        className="toolbar__btn"
+        title="Copia o funil em Markdown (fluxo em árvore, notas, áreas e links) pra colar numa LLM e ela entender a ideia"
+        onClick={() => void copyForLlm()}
+      >
+        {copied ? <Check size={14} /> : <ClipboardCopy size={14} />}
+        {copied ? "Copiado" : "Copiar p/ LLM"}
+      </button>
       <button
         type="button"
         className="toolbar__btn"
