@@ -56,7 +56,7 @@ Uma aba antiga do Funnely aberta no Chrome regravou o localStorage e o mapa volt
 - [x] Gestor de tráfego (agente) na área Publicação, ligado ao Impulsionamento
 - [x] Áreas numeradas de 1 a 9 na ordem do fluxo
 - [ ] Números das áreas, etiquetas de papel (Agente, Ferramenta, Banco, Humano) e legenda só aparecem no site depois do deploy do código novo
-- [ ] O Time de Agentes perdeu a versão de 109 etapas da outra sessão; não havia cópia dela
+- [x] Time de Agentes refeito com 109 etapas e 117 conexões, rodando de novo o script da sessão que o criou (cópia das 87 etapas na chave `funnely.backup.time-agentes-87-2026-12-05`)
 - [ ] Fechar abas antigas do Funnely no Chrome antes de editar, para não acontecer de novo
 
 ## Sugestões para você decidir (não fiz)
