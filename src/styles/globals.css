@@ -1083,14 +1083,14 @@ button {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 5px;
+  /* Coluna da etiqueta do tamanho da maior (FERRAMENTA), igual em todas as linhas. */
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: 5px 8px;
 }
 
 .legend__list li {
-  display: grid;
-  grid-template-columns: 86px 1fr;
-  align-items: center;
-  gap: 8px;
+  display: contents;
 }
 
 .legend__list .role-tag {
