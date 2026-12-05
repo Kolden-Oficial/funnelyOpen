@@ -37,6 +37,15 @@ Uma cadência diária em que agentes de IA pesquisam, guardam tudo num banco de 
 - [x] Esteira de produção e publicação completa, com Aprovação humana final
 - [x] Relatório de performance voltando para o Banco de dados
 
+## Segunda rodada no mapa (2026-12-04, depois do commit a25dfd8)
+
+Nada foi movido nem apagado. Cópia do board antes desta rodada no localStorage do Chrome, chave `funnely.backup.antes-areas-2026-12-04`.
+
+- [x] Ícones reais nas etapas que eu tinha criado: Firecrawl, Exa, Biblioteca de anúncios (Meta), Google Meu Negócio, Google Trends, Google Search Console e Threads como fonte
+- [x] Ferramentas novas: ClickUp (ligado ao Gestor de Projeto), Canva e Figma (ligados ao Designer), CapCut (ligado ao Editor de vídeo) e Google Analytics (alimenta o Relatório de performance)
+- [x] 6 áreas de fundo: Gestão, Pesquisa diária, Squad Heavy User, Redação e copy, Distribuição por canal, Produção, publicação e aprendizado
+- [ ] O "YouTube Vídeo" solto ficou dentro da área Pesquisa diária, porque está no meio dela. Arraste para fora se incomodar.
+
 ## Sugestões para você decidir (não fiz)
 
 - [ ] Clicar em **Organizar** no canvas. Ele arruma o mapa inteiro em árvore, mas move as suas etapas de lugar. O Ctrl+Z desfaz.
