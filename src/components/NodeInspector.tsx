@@ -7,12 +7,15 @@ import {
   AlignStartHorizontal,
   AlignStartVertical,
   AlignVerticalDistributeCenter,
+  LayoutGrid,
+  ListOrdered,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
 import type { ArrangeKind } from "../lib/align";
 import { AREA_COLORS } from "../lib/areas";
-import type { AreaNode, NoteNode } from "../types/funnel";
+import { ROLES, catalogRole } from "../lib/roles";
+import type { AreaNode, NoteNode, StepRole } from "../types/funnel";
 import { useFunnelStore } from "../store/funnelStore";
 import { findCatalogItem } from "./nodes/catalog";
 import { ActionDiamond, AiTile, PageThumb, SocialBadge, SourceBadge } from "./nodes/ItemVisual";
@@ -108,6 +111,8 @@ function MultiSelection({ ids }: { ids: string[] }) {
 function AreaInspector({ node }: { node: AreaNode }) {
   const updateNodeData = useFunnelStore((s) => s.updateNodeData);
   const onNodesChange = useFunnelStore((s) => s.onNodesChange);
+  const organizeArea = useFunnelStore((s) => s.organizeArea);
+  const numberAreas = useFunnelStore((s) => s.numberAreas);
 
   return (
     <aside className="inspector">
@@ -139,9 +144,50 @@ function AreaInspector({ node }: { node: AreaNode }) {
         </div>
       </div>
 
+      <div className="inspector__field">
+        <label htmlFor="area-number">Número na ordem do fluxo</label>
+        <div className="inspector__row">
+          <input
+            id="area-number"
+            type="number"
+            min={1}
+            placeholder="sem número"
+            value={node.data.number ?? ""}
+            onChange={(e) =>
+              updateNodeData(node.id, {
+                number: e.target.value === "" ? undefined : Math.max(1, Math.round(Number(e.target.value))),
+              })
+            }
+          />
+          <button
+            type="button"
+            className="inspector__align-btn inspector__align-btn--wide"
+            title="Numera todas as áreas da esquerda pra direita"
+            onClick={numberAreas}
+          >
+            <ListOrdered size={16} />
+            Numerar todas
+          </button>
+        </div>
+      </div>
+
+      <div className="inspector__field">
+        <label>Arrumar</label>
+        <button
+          type="button"
+          className="inspector__align-btn inspector__align-btn--wide inspector__full"
+          title="Organiza em árvore só as etapas desta área e ajusta o tamanho dela"
+          onClick={() => organizeArea(node.id)}
+        >
+          <LayoutGrid size={16} />
+          Organizar etapas da área
+        </button>
+      </div>
+
       <p className="inspector__empty">
         Arraste a área pelo título: o que está dentro vai junto. Puxe as bordas pra
-        mudar o tamanho. O botão Organizar e os de alinhar não mexem em áreas.
+        mudar o tamanho. Organizar etapas da área arruma só o que está dentro dela
+        (Ctrl+Z desfaz).
       </p>
 
       <button
@@ -231,6 +277,8 @@ export function NodeInspector() {
   if (node.type === "note") return <NoteInspector node={node} />;
 
   const item = findCatalogItem(node.data.category, node.data.itemId);
+  const suggestedRole = catalogRole(node.data);
+  const suggestedLabel = ROLES.find((r) => r.id === suggestedRole)?.label ?? "sem etiqueta";
 
   return (
     <aside className="inspector">
@@ -260,6 +308,27 @@ export function NodeInspector() {
           value={node.data.label}
           onChange={(e) => updateNodeData(node.id, { label: e.target.value })}
         />
+      </div>
+
+      <div className="inspector__field">
+        <label htmlFor="node-role">Papel no fluxo</label>
+        <select
+          id="node-role"
+          value={node.data.role ?? ""}
+          onChange={(e) =>
+            updateNodeData(node.id, {
+              role: e.target.value === "" ? undefined : (e.target.value as StepRole),
+            })
+          }
+        >
+          <option value="">Automático ({suggestedLabel})</option>
+          {ROLES.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.label}: {r.hint}
+            </option>
+          ))}
+          <option value="none">Sem etiqueta</option>
+        </select>
       </div>
 
       <div className="inspector__field">

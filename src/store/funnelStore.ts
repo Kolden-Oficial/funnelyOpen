@@ -13,7 +13,13 @@ import { temporal } from "zundo";
 import { makeId } from "../lib/id";
 import { arrangeNodes, type ArrangeKind } from "../lib/align";
 import { hiddenNodeIds } from "../lib/collapse";
-import { AREA_DEFAULT_SIZE, layoutSteps, nodesInsideArea } from "../lib/areas";
+import {
+  AREA_DEFAULT_SIZE,
+  layoutSteps,
+  nodesInsideArea,
+  numberAreasByPosition,
+  organizeArea,
+} from "../lib/areas";
 import { findCatalogItem, type NodeCategory } from "../components/nodes/catalog";
 import {
   FUNNEL_FILE_VERSION,
@@ -148,6 +154,10 @@ interface FunnelStore {
   toggleCollapse: (id: string) => void;
   selectEdge: (id: string | null) => void;
   organizeBoard: () => void;
+  /** Organiza em árvore só as etapas de dentro da área e ajusta o tamanho dela. */
+  organizeArea: (areaId: string) => void;
+  /** Numera todas as áreas da esquerda pra direita (ordem de leitura). */
+  numberAreas: () => void;
 
   onNodesChange: (changes: NodeChange<FunnelNode>[]) => void;
   onEdgesChange: (changes: EdgeChange[]) => void;
@@ -373,6 +383,30 @@ export const useFunnelStore = create<FunnelStore>()(
           boards: s.boards.map((b) =>
             b.id === s.currentBoardId
               ? { ...b, nodes: layoutSteps(b.nodes, b.edges), updatedAt: new Date().toISOString() }
+              : b,
+          ),
+        }));
+      },
+
+      organizeArea: (areaId) => {
+        set((s) => ({
+          boards: s.boards.map((b) =>
+            b.id === s.currentBoardId
+              ? {
+                  ...b,
+                  nodes: organizeArea(areaId, b.nodes, b.edges),
+                  updatedAt: new Date().toISOString(),
+                }
+              : b,
+          ),
+        }));
+      },
+
+      numberAreas: () => {
+        set((s) => ({
+          boards: s.boards.map((b) =>
+            b.id === s.currentBoardId
+              ? { ...b, nodes: numberAreasByPosition(b.nodes), updatedAt: new Date().toISOString() }
               : b,
           ),
         }));

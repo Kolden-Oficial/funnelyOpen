@@ -992,3 +992,187 @@ button {
 .react-flow__controls-button:last-child {
   border-bottom: none;
 }
+
+/* ---------- Papel da etapa (Agente, Ferramenta, Banco, Humano) ---------- */
+
+.role-tag {
+  --role-color: #8b5cf6;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0 0 12px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--role-color) 18%, transparent);
+  color: color-mix(in srgb, var(--role-color) 75%, var(--text));
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.role-tag--agent { --role-color: #8b5cf6; }
+.role-tag--tool { --role-color: #3b82f6; }
+.role-tag--database { --role-color: #14b8a6; }
+.role-tag--human { --role-color: #f97316; }
+
+/* Com etiqueta em cima, a linha do ícone encosta um pouco mais nela. */
+.role-tag + .step-node__head {
+  padding-top: 6px;
+}
+
+/* Humano: ponto de aprovação, borda laranja tracejada pra saltar aos olhos. */
+.step-node--source.step-node--role-human {
+  border: 1.5px dashed #f97316;
+}
+
+/* Banco: faixa lateral na cor do papel, lembra um "arquivo". */
+.step-node--source.step-node--role-database {
+  box-shadow:
+    inset 3px 0 0 #14b8a6,
+    var(--shadow-card);
+}
+
+/* ---------- Legenda do canvas ---------- */
+
+/* Fica embaixo à esquerda, ao lado dos botões de zoom, longe das etapas. */
+.legend-dock {
+  margin-left: 56px !important;
+}
+
+.legend {
+  width: 300px;
+  padding: 8px 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+}
+
+.legend__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.legend__close {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.legend__close:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.legend__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.legend__list li {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend__list .role-tag {
+  margin: 0;
+  justify-self: start;
+}
+
+.legend__hint {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.legend__area {
+  justify-self: start;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ---------- Área: número e título maior ---------- */
+
+.area-node__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.area-node__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.area-node__number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--area-color);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* ---------- Inspector: linha com campo + botão, select ---------- */
+
+.inspector__row {
+  display: flex;
+  gap: 8px;
+}
+
+.inspector__row input {
+  width: 110px;
+  flex: none;
+}
+
+.inspector__full {
+  width: 100%;
+}
+
+.inspector__field select {
+  width: 100%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  color: var(--text);
+  font-family: inherit;
+  outline: none;
+}
+
+.inspector__field select:focus {
+  border-color: var(--accent);
+}

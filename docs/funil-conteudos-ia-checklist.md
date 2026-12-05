@@ -46,6 +46,19 @@ Nada foi movido nem apagado. Cópia do board antes desta rodada no localStorage 
 - [x] 6 áreas de fundo: Gestão, Pesquisa diária, Squad Heavy User, Redação e copy, Distribuição por canal, Produção, publicação e aprendizado
 - [ ] O "YouTube Vídeo" solto ficou dentro da área Pesquisa diária, porque está no meio dela. Arraste para fora se incomodar.
 
+## Terceira rodada: restauração e Banco de referências (2026-12-04, noite)
+
+Uma aba antiga do Funnely aberta no Chrome regravou o localStorage e o mapa voltou para a versão sem áreas. Restaurei a partir da cópia das 21h07 (chave `funnely.backup.antes-icones-squad-2026-12-05`). A versão que estava no ar antes da restauração ficou guardada na chave `funnely.backup.antes-restaurar-2026-12-05`.
+
+- [x] Mapa restaurado com as 8 áreas (Redação separada de Copy, Produção separada de Publicação), as 5 ferramentas e os ícones reais
+- [x] Área Banco de referências: Curadoria de referências (humano), hub Banco de referências e 6 gavetas: Ganchos, Estruturas de VSL, Leads e headlines, Funis, Estratégias de tráfego, Criativos e referências visuais
+- [x] Curadoria alimentada pelo Web Crawler, pela Biblioteca de anúncios e pelo Relatório de performance; o banco alimenta Copywriter, Designer, Editor de vídeo, Base Heavy User e Gestor de tráfego (setas tracejadas roxas)
+- [x] Gestor de tráfego (agente) na área Publicação, ligado ao Impulsionamento
+- [x] Áreas numeradas de 1 a 9 na ordem do fluxo
+- [ ] Números das áreas, etiquetas de papel (Agente, Ferramenta, Banco, Humano) e legenda só aparecem no site depois do deploy do código novo
+- [ ] O Time de Agentes perdeu a versão de 109 etapas da outra sessão; não havia cópia dela
+- [ ] Fechar abas antigas do Funnely no Chrome antes de editar, para não acontecer de novo
+
 ## Sugestões para você decidir (não fiz)
 
 - [ ] Clicar em **Organizar** no canvas. Ele arruma o mapa inteiro em árvore, mas move as suas etapas de lugar. O Ctrl+Z desfaz.

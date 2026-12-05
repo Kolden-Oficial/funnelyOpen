@@ -18,6 +18,7 @@ import { nodeTypes } from "./nodes/nodeTypes";
 import { DRAG_MIME, type DragPayload } from "./Palette";
 import { childrenMap, hiddenCounts, hiddenNodeIds } from "../lib/collapse";
 import { AREA_DEFAULT_SIZE } from "../lib/areas";
+import { Legend } from "./Legend";
 import { isArea, isStep } from "../types/funnel";
 
 /**
@@ -200,6 +201,7 @@ function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | nu
             Nota
           </button>
         </Panel>
+        <Legend />
         <MiniMap
           pannable
           zoomable
