@@ -1,14 +1,36 @@
 import { Handle, Position, type NodeProps } from "@xyflow/react";
-import { Minus } from "lucide-react";
+import { Bot, Database, Minus, User, Wrench, type LucideIcon } from "lucide-react";
+import { ROLES, stepRole } from "../../lib/roles";
 import { useFunnelStore } from "../../store/funnelStore";
 import { findCatalogItem } from "./catalog";
 import { ActionDiamond, AiTile, PageThumb, SocialBadge, SourceBadge } from "./ItemVisual";
-import type { StepNode as StepNodeType } from "../../types/funnel";
+import type { StepNode as StepNodeType, StepRole } from "../../types/funnel";
+
+const ROLE_ICONS: Record<Exclude<StepRole, "none">, LucideIcon> = {
+  agent: Bot,
+  tool: Wrench,
+  database: Database,
+  human: User,
+};
+
+/** Etiqueta do papel no topo do cartão (Agente, Ferramenta, Banco, Humano). */
+function RoleTag({ role }: { role: StepRole }) {
+  if (role === "none") return null;
+  const info = ROLES.find((r) => r.id === role)!;
+  const Icon = ROLE_ICONS[role];
+  return (
+    <div className={`role-tag role-tag--${role}`}>
+      <Icon size={10} strokeWidth={2.5} />
+      {info.label}
+    </div>
+  );
+}
 
 function StepBody({ id, data }: Pick<NodeProps<StepNodeType>, "id" | "data">) {
   const isSelected = useFunnelStore((s) => s.selectedNodeIds.includes(id));
   const item = findCatalogItem(data.category, data.itemId);
-  const selectedClass = isSelected ? " selected" : "";
+  const role = stepRole(data);
+  const selectedClass = (isSelected ? " selected" : "") + (role !== "none" ? ` step-node--role-${role}` : "");
 
   if (item?.category === "page") {
     return (
@@ -36,6 +58,7 @@ function StepBody({ id, data }: Pick<NodeProps<StepNodeType>, "id" | "data">) {
     return (
       <div className={`step-node step-node--source step-node--ai${selectedClass}`}>
         <Handle type="target" position={Position.Left} />
+        <RoleTag role={role} />
         <div className="step-node__head">
           <AiTile item={item} size={26} />
           <span className="step-node__label">{data.label}</span>
@@ -50,6 +73,7 @@ function StepBody({ id, data }: Pick<NodeProps<StepNodeType>, "id" | "data">) {
     return (
       <div className={`step-node step-node--source step-node--social${selectedClass}`}>
         <Handle type="target" position={Position.Left} />
+        <RoleTag role={role} />
         <div className="step-node__head">
           <SocialBadge item={item} size={26} />
           <span className="step-node__label">{data.label}</span>
@@ -63,6 +87,7 @@ function StepBody({ id, data }: Pick<NodeProps<StepNodeType>, "id" | "data">) {
   return (
     <div className={`step-node step-node--source${selectedClass}`}>
       <Handle type="target" position={Position.Left} />
+      <RoleTag role={role} />
       <div className="step-node__head">
         {item && <SourceBadge item={item} size={24} />}
         <span className="step-node__label">{data.label}</span>

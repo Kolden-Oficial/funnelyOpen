@@ -1,6 +1,9 @@
 import type { Edge, Node, Viewport } from "@xyflow/react";
 import type { NodeCategory } from "../components/nodes/catalog";
 
+/** Papel da etapa no fluxo; "none" = sem etiqueta (canais, formatos, conceitos). */
+export type StepRole = "agent" | "tool" | "database" | "human" | "none";
+
 export interface StepData extends Record<string, unknown> {
   category: NodeCategory;
   /** Chave do item no catálogo (catalog.ts) — junto com `category` resolve ícone/cor/etc. */
@@ -8,6 +11,8 @@ export interface StepData extends Record<string, unknown> {
   label: string;
   notes: string;
   url: string;
+  /** Papel escolhido no painel. Sem valor, vale o que o catálogo sugere (lib/roles.ts). */
+  role?: StepRole | undefined;
   /** Ramo recolhido: as etapas que só se alcançam por aqui ficam escondidas. */
   collapsed?: boolean | undefined;
   /** Só na renderização (o Canvas injeta, nunca vai pro board salvo): quantos filhos diretos. */
@@ -25,6 +30,8 @@ export type AreaColor = "blue" | "green" | "amber" | "rose" | "violet" | "slate"
 export interface AreaData extends Record<string, unknown> {
   title: string;
   color: AreaColor;
+  /** Posição na ordem de leitura do fluxo (1, 2, 3...). Aparece num círculo antes do título. */
+  number?: number | undefined;
 }
 
 export type AreaNode = Node<AreaData, "area">;
