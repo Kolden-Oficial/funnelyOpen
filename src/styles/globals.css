@@ -948,6 +948,24 @@ button {
   font-style: italic;
 }
 
+.note-node--image {
+  width: 100%;
+  min-width: 200px;
+  max-width: none;
+}
+
+.note-node--image img {
+  display: block;
+  width: 100%;
+  min-width: 320px;
+  border-radius: var(--radius-sm);
+}
+
+.note-node__caption {
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
 /* ---------- Inspector: cores da área ---------- */
 
 .inspector__colors {

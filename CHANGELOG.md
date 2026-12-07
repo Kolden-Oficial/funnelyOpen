@@ -9,6 +9,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ### Added
 
+- Nota com imagem: se a primeira linha da nota for o endereço de uma imagem
+  (`/imagens/...` do próprio site ou `https://`), o canvas mostra a imagem e o
+  resto do texto vira legenda. As imagens em `public/imagens/` ficam atrás da
+  senha do site.
 - Tela de início (Home) — galeria de todos os funis em cards (nome, nº de
   etapas, "atualizado há X"), ordenada por mais recente. Substitui o
   dropdown de troca de funil na toolbar; "Novo funil", duplicar e excluir
