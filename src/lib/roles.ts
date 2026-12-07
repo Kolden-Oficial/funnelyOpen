@@ -13,7 +13,7 @@ export const ROLES: { id: Exclude<StepRole, "none">; label: string; hint: string
   { id: "human", label: "Humano", hint: "aprova ou decide", color: "#F97316" },
 ];
 
-const AGENT_IDS = new Set(["ai-agent", "orchestrator", "agent", "quality-check"]);
+const AGENT_IDS = new Set(["ai-agent", "orchestrator", "agent", "quality-check", "kora"]);
 const HUMAN_IDS = new Set(["founder", "human-review"]);
 const DATABASE_IDS = new Set(["knowledge-base", "embeddings", "memory"]);
 const TOOL_IDS = new Set(["tool-mcp", "langchain"]);
