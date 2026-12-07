@@ -22,6 +22,7 @@ describe("catálogo", () => {
         "Bancos de dados",
         "Pesquisa e dados",
         "Produção e gestão",
+        "Rastreio do lead",
       ]),
     );
     expect(findCatalogItem("ai", "firecrawl")?.label).toBe("Firecrawl");
@@ -30,6 +31,17 @@ describe("catálogo", () => {
     expect(findCatalogItem("ai", "supabase")?.category).toBe("ai");
     expect(findCatalogItem("ai", "agent")?.label).toBe("Agente");
     expect(findCatalogItem("ai", "skill")?.group).toBe("Time de agentes");
+  });
+
+  it("tem os ícones da operação da Kora: agente, CRM, e-mail, Meta e rastreio do lead", () => {
+    const label = (id: string) => findCatalogItem("ai", id)?.label;
+    expect(label("kora")).toBe("Kora");
+    expect(label("twenty")).toBe("Twenty (CRM)");
+    expect(label("resend")).toBe("Resend (e-mail)");
+    expect(label("meta-pixel")).toBe("Meta (pixel e conversões)");
+    for (const id of ["cookie-consent", "exit-intent", "lead-score", "lead-ideal", "lead-incomplete"]) {
+      expect(findCatalogItem("ai", id)?.group).toBe("Rastreio do lead");
+    }
   });
 
   it("aba Social tem as redes com formatos e fecha com Blog", () => {

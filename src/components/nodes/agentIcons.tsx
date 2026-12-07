@@ -141,3 +141,15 @@ export const BuyingStageIcon = makeIcon(
     <path d="M1.5 7.8l2.6 1.7-2.6 1.7z" fill="currentColor" />
   </>,
 );
+
+/** Kora: a personagem da Kolden, capacete com viseira e corpo em K, de braços abertos. */
+export const KoraIcon = makeIcon(
+  "KoraIcon",
+  <>
+    <circle cx="12" cy="6" r="4" />
+    <path d="M10.5 6.2h.01M13.5 6.2h.01" strokeWidth={1.8} />
+    <path d="M3.5 9.5c5 3 5.5 7.5 2.5 12" />
+    <path d="M20.5 9.5l-7 5" />
+    <path d="M13.5 16l5.5 5.5" />
+  </>,
+);

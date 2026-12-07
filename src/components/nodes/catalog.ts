@@ -8,6 +8,7 @@ import {
   FounderIcon,
   HandoffIcon,
   JourneyIcon,
+  KoraIcon,
   MetricsIcon,
   OrchestratorIcon,
   QualityCheckIcon,
@@ -46,6 +47,8 @@ import SiOpenrouter from "@icons-pack/react-simple-icons/icons/SiOpenrouter";
 import SiHuggingface from "@icons-pack/react-simple-icons/icons/SiHuggingface";
 import SiElevenlabs from "@icons-pack/react-simple-icons/icons/SiElevenlabs";
 import SiLangchain from "@icons-pack/react-simple-icons/icons/SiLangchain";
+import SiResend from "@icons-pack/react-simple-icons/icons/SiResend";
+import SiTwenty from "@icons-pack/react-simple-icons/icons/SiTwenty";
 import SiN8n from "@icons-pack/react-simple-icons/icons/SiN8n";
 import SiMake from "@icons-pack/react-simple-icons/icons/SiMake";
 import SiZapier from "@icons-pack/react-simple-icons/icons/SiZapier";
@@ -164,6 +167,11 @@ import {
   ScanSearch,
   Bug,
   Palette,
+  Cookie,
+  LogOut,
+  Gauge,
+  BadgeCheck,
+  UserX,
   type LucideIcon,
 } from "lucide-react";
 
@@ -440,6 +448,7 @@ export const AI_ITEMS: AiItem[] = [
   { category: "ai", id: "customer-journey", label: "Jornada do cliente", group: "Time de agentes", icon: JourneyIcon, color: "#DB2777" },
   { category: "ai", id: "awareness-level", label: "Nível de consciência", group: "Time de agentes", icon: AwarenessIcon, color: "#9333EA" },
   { category: "ai", id: "buying-stage", label: "Estágio de compra", group: "Time de agentes", icon: BuyingStageIcon, color: "#EA580C" },
+  { category: "ai", id: "kora", label: "Kora", group: "Time de agentes", icon: KoraIcon, color: "#FF3D22" },
 
   // Automação
   { category: "ai", id: "n8n", label: "n8n", group: "Automação", icon: SiN8n, color: "#EA4B71" },
@@ -450,6 +459,7 @@ export const AI_ITEMS: AiItem[] = [
   { category: "ai", id: "schedule", label: "Agendamento", group: "Automação", icon: Clock, color: "#64748B" },
   { category: "ai", id: "whatsapp", label: "WhatsApp", group: "Automação", icon: SiWhatsapp, color: "#25D366" },
   { category: "ai", id: "chatwoot", label: "Chatwoot", group: "Automação", icon: SiChatwoot, color: "#1F93FF" },
+  { category: "ai", id: "resend", label: "Resend (e-mail)", group: "Automação", icon: SiResend, color: "#000000", mono: true },
 
   // Bancos de dados
   { category: "ai", id: "supabase", label: "Supabase", group: "Bancos de dados", icon: SiSupabase, color: "#3FCF8E" },
@@ -479,6 +489,7 @@ export const AI_ITEMS: AiItem[] = [
   { category: "ai", id: "google-analytics", label: "Google Analytics", group: "Pesquisa e dados", icon: SiGoogleanalytics, color: "#E37400" },
   { category: "ai", id: "google-business", label: "Google Meu Negócio", group: "Pesquisa e dados", icon: Store, color: "#34A853" },
   { category: "ai", id: "meta-ad-library", label: "Biblioteca de anúncios (Meta)", group: "Pesquisa e dados", icon: SiMeta, color: "#0467DF" },
+  { category: "ai", id: "meta-pixel", label: "Meta (pixel e conversões)", group: "Pesquisa e dados", icon: SiMeta, color: "#0467DF" },
 
   // Produção e gestão — design, vídeo e gestão do projeto. Canva e CapCut não
   // têm logo no simple-icons. Notion já está em Bancos de dados.
@@ -486,6 +497,14 @@ export const AI_ITEMS: AiItem[] = [
   { category: "ai", id: "figma", label: "Figma", group: "Produção e gestão", icon: SiFigma, color: "#F24E1E" },
   { category: "ai", id: "capcut", label: "CapCut", group: "Produção e gestão", icon: Scissors, color: "#000000", mono: true },
   { category: "ai", id: "clickup", label: "ClickUp", group: "Produção e gestão", icon: SiClickup, color: "#7B68EE" },
+  { category: "ai", id: "twenty", label: "Twenty (CRM)", group: "Produção e gestão", icon: SiTwenty, color: "#000000", mono: true },
+
+  // Rastreio do lead — o que a pessoa faz no site e a nota que ela ganha.
+  { category: "ai", id: "cookie-consent", label: "Aviso de cookies", group: "Rastreio do lead", icon: Cookie, color: "#C4894B" },
+  { category: "ai", id: "exit-intent", label: "Saída do site", group: "Rastreio do lead", icon: LogOut, color: "#E11D48" },
+  { category: "ai", id: "lead-score", label: "Nota do lead", group: "Rastreio do lead", icon: Gauge, color: "#0891B2" },
+  { category: "ai", id: "lead-ideal", label: "Lead ideal", group: "Rastreio do lead", icon: BadgeCheck, color: "#16A34A" },
+  { category: "ai", id: "lead-incomplete", label: "Lead incompleto", group: "Rastreio do lead", icon: UserX, color: "#F59E0B" },
 ];
 
 // ---------------------------------------------------------------------------

@@ -9,6 +9,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ### Added
 
+- Ícones da operação da Kora na aba IA: Kora, Twenty (CRM), Resend (e-mail),
+  Meta (pixel e conversões) e o grupo "Rastreio do lead" (aviso de cookies,
+  saída do site, nota do lead, lead ideal e lead incompleto).
 - Nota com imagem: se a primeira linha da nota for o endereço de uma imagem
   (`/imagens/...` do próprio site ou `https://`), o canvas mostra a imagem e o
   resto do texto vira legenda. As imagens em `public/imagens/` ficam atrás da
