@@ -11,6 +11,11 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { temporal } from "zundo";
 import { makeId } from "../lib/id";
+import {
+  effectiveFolderId,
+  folderWithDescendants,
+  type BoardFolder,
+} from "../../shared/boardFolders";
 import { arrangeNodes, type ArrangeKind } from "../lib/align";
 import { hiddenNodeIds } from "../lib/collapse";
 import {
@@ -36,7 +41,7 @@ import {
   type StepNode,
 } from "../types/funnel";
 
-function emptyBoard(name: string): FunnelBoard {
+function emptyBoard(name: string, folderId: string | null = null): FunnelBoard {
   const now = new Date().toISOString();
   return {
     id: makeId(),
@@ -46,6 +51,7 @@ function emptyBoard(name: string): FunnelBoard {
     nodes: [],
     edges: [],
     viewport: null,
+    ...(folderId ? { folderId } : {}),
   };
 }
 
@@ -128,13 +134,25 @@ interface FunnelStore {
   selectedNodeIds: string[];
   selectedEdgeId: string | null;
 
+  /** Pastas da tela inicial, com as lápides das apagadas (ver shared/boardFolders.ts). */
+  folders: BoardFolder[];
+
   currentBoard: () => FunnelBoard;
 
-  createBoard: (name: string) => void;
+  createBoard: (name: string, folderId?: string | null) => void;
   renameBoard: (id: string, name: string) => void;
   deleteBoard: (id: string) => void;
   duplicateBoard: (id: string) => void;
   selectBoard: (id: string) => void;
+
+  /** Cria a pasta e devolve o id dela. */
+  createFolder: (name: string, parentId: string | null) => string;
+  renameFolder: (id: string, name: string) => void;
+  /** Não deixa uma pasta entrar nela mesma nem numa subpasta dela. */
+  moveFolder: (id: string, parentId: string | null) => void;
+  moveBoard: (boardId: string, folderId: string | null) => void;
+  /** Apaga a pasta, as subpastas e todos os funis dentro delas. */
+  deleteFolder: (id: string) => void;
 
   addNode: (
     category: NodeCategory,
@@ -165,7 +183,7 @@ interface FunnelStore {
   setViewport: (viewport: Viewport) => void;
 
   exportBoard: (id: string) => FunnelFile;
-  importBoard: (file: FunnelFile) => void;
+  importBoard: (file: FunnelFile, folderId?: string | null) => void;
 }
 
 const INITIAL_BOARD = emptyBoard("Funil sem título");
@@ -176,6 +194,7 @@ export const useFunnelStore = create<FunnelStore>()(
       (set, get) => ({
       boards: [INITIAL_BOARD],
       currentBoardId: INITIAL_BOARD.id,
+      folders: [],
       selectedNodeId: null,
       selectedNodeIds: [],
       selectedEdgeId: null,
@@ -187,8 +206,8 @@ export const useFunnelStore = create<FunnelStore>()(
         return board ?? boards[0]!;
       },
 
-      createBoard: (name) => {
-        const board = emptyBoard(name || "Funil sem título");
+      createBoard: (name, folderId = null) => {
+        const board = emptyBoard(name || "Funil sem título", folderId);
         set((s) => ({ boards: [...s.boards, board], currentBoardId: board.id }));
       },
 
@@ -237,6 +256,73 @@ export const useFunnelStore = create<FunnelStore>()(
       },
 
       selectBoard: (id) => set({ currentBoardId: id, ...selection([]) }),
+
+      createFolder: (name, parentId) => {
+        const now = new Date().toISOString();
+        const folder: BoardFolder = {
+          id: makeId(),
+          name: name.trim() || "Nova pasta",
+          parentId,
+          createdAt: now,
+          updatedAt: now,
+        };
+        set((s) => ({ folders: [...s.folders, folder] }));
+        return folder.id;
+      },
+
+      renameFolder: (id, name) => {
+        const trimmed = name.trim();
+        if (!trimmed) return;
+        const now = new Date().toISOString();
+        set((s) => ({
+          folders: s.folders.map((f) =>
+            f.id === id && f.name !== trimmed ? { ...f, name: trimmed, updatedAt: now } : f,
+          ),
+        }));
+      },
+
+      moveFolder: (id, parentId) => {
+        set((s) => {
+          if (parentId && folderWithDescendants(id, s.folders).has(parentId)) return s;
+          const now = new Date().toISOString();
+          return {
+            folders: s.folders.map((f) =>
+              f.id === id && f.parentId !== parentId ? { ...f, parentId, updatedAt: now } : f,
+            ),
+          };
+        });
+      },
+
+      moveBoard: (boardId, folderId) => {
+        set((s) => ({
+          boards: s.boards.map((b) =>
+            b.id === boardId && (b.folderId ?? null) !== folderId
+              ? { ...b, folderId, updatedAt: new Date().toISOString() }
+              : b,
+          ),
+        }));
+      },
+
+      deleteFolder: (id) => {
+        set((s) => {
+          const ids = folderWithDescendants(id, s.folders);
+          const now = new Date().toISOString();
+          const folders = s.folders.map((f) =>
+            ids.has(f.id) && !f.deletedAt ? { ...f, deletedAt: now, updatedAt: now } : f,
+          );
+          // Funil que só aparecia nessa pasta por já estar "solto" (pasta mãe
+          // sumida) não é desta pasta: conta onde ele aparece de fato.
+          const boards = s.boards.filter((b) => {
+            const where = effectiveFolderId(b.folderId, s.folders);
+            return !(where && ids.has(where));
+          });
+          const survivors = boards.length > 0 ? boards : [emptyBoard("Funil sem título")];
+          const currentBoardId = survivors.some((b) => b.id === s.currentBoardId)
+            ? s.currentBoardId
+            : survivors[0]!.id;
+          return { folders, boards: survivors, currentBoardId };
+        });
+      },
 
       addNode: (category, itemId, position) => {
         const node = makeNode(category, itemId, position);
@@ -529,13 +615,14 @@ export const useFunnelStore = create<FunnelStore>()(
         return { format: "funnely-board", version: FUNNEL_FILE_VERSION, board };
       },
 
-      importBoard: (file) => {
+      importBoard: (file, folderId = null) => {
         const now = new Date().toISOString();
         const board: FunnelBoard = {
           ...file.board,
           id: makeId(),
           createdAt: now,
           updatedAt: now,
+          folderId,
         };
         set((s) => ({ boards: [...s.boards, board], currentBoardId: board.id }));
       },
@@ -558,7 +645,11 @@ export const useFunnelStore = create<FunnelStore>()(
     ),
     {
       name: "funnely.boards.v1",
-      partialize: (s) => ({ boards: s.boards, currentBoardId: s.currentBoardId }),
+      partialize: (s) => ({
+        boards: s.boards,
+        currentBoardId: s.currentBoardId,
+        folders: s.folders,
+      }),
     },
   ),
 );

@@ -47,11 +47,15 @@ export interface ToolBoard {
   nodes: ToolNode[];
   edges: { id: string; source: string; target: string }[];
   viewport: { x: number; y: number; zoom: number } | null;
+  /** Pasta da tela inicial do app (projeto); sem pasta = na raiz. */
+  folderId?: string | null;
 }
 
 export interface BoardStore {
   /** Do mais recente pro mais antigo. */
   listBoards(): Promise<ToolBoard[]>;
+  /** Nome legível de cada pasta ("Cliente / Campanha"), por id. Só onde há pastas. */
+  folderLabels?(): Promise<Record<string, string>>;
   readBoard(id: string): Promise<ToolBoard | null>;
   writeBoard(board: ToolBoard): Promise<void>;
   deleteBoard(id: string): Promise<boolean>;
@@ -126,15 +130,16 @@ export function registerBoardTools(server: McpServer, deps: BoardToolDeps): void
     "list_boards",
     {
       title: "Listar funis",
-      description: `Lista os funis (mapas) salvos em ${where}, com contagem de etapas, áreas, notas e conexões. Comece por aqui pra achar o id de um funil.`,
+      description: `Lista os funis (mapas) salvos em ${where}, com a pasta (projeto) de cada um quando houver e contagem de etapas, áreas, notas e conexões. Comece por aqui pra achar o id de um funil.`,
       inputSchema: {},
     },
     async () => {
-      const boards = await store.listBoards();
+      const [boards, labels] = await Promise.all([store.listBoards(), store.folderLabels?.()]);
       return text(
         boards.map((b) => ({
           id: b.id,
           name: b.name,
+          ...(labels ? { folder: (b.folderId && labels[b.folderId]) || null } : {}),
           updatedAt: b.updatedAt,
           steps: b.nodes.filter(isStepNode).length,
           areas: b.nodes.filter((n) => n.type === "area").length,

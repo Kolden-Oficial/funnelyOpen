@@ -435,6 +435,176 @@ button {
   opacity: 0.35;
 }
 
+/* Pastas (projetos) na tela inicial */
+
+.home__card--folder {
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+
+.home__folder-icon {
+  color: var(--accent);
+  margin-bottom: auto;
+}
+
+/* Item arrastado por cima: a pasta acende. */
+.home__card--drop,
+.home__card--drop:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Com o menu aberto, os botões ficam à vista e o cartão fica por cima dos vizinhos. */
+.home__card--menu {
+  z-index: 5;
+}
+
+.home__card--menu .home__card-actions {
+  opacity: 1;
+}
+
+.home__card-input {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 3px 6px;
+  margin: -4px -7px;
+  outline: none;
+  min-width: 0;
+}
+
+.home__move-menu {
+  position: absolute;
+  top: 44px;
+  right: 12px;
+  z-index: 10;
+  min-width: 200px;
+  max-width: 280px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  cursor: default;
+}
+
+.home__move-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+  padding: 4px 10px 6px;
+}
+
+.home__move-menu button {
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  color: var(--text);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home__move-menu button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.home__move-menu button:disabled {
+  color: var(--text-faint);
+  cursor: default;
+}
+
+.home__move-menu button svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.home__move-empty {
+  font-size: 12px;
+  color: var(--text-faint);
+  padding: 6px 10px;
+}
+
+.home__crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 1100px;
+  margin: 0 auto 20px;
+}
+
+.home__crumb-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.home__crumb-sep {
+  color: var(--text-faint);
+}
+
+.home__crumb {
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.home__crumb--current,
+.home__crumb--current:hover {
+  background: transparent;
+}
+
+.home__crumb:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.home__crumb--current {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.home__crumb--drop {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.home__empty {
+  max-width: 1100px;
+  margin: 24px auto 0;
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
 /* ---------- Palette ---------- */
 
 .palette {

@@ -1,6 +1,7 @@
 // Cliente da API de funis do próprio site (/api/boards). O navegador já manda
 // a senha do site (Basic Auth) sozinho em toda chamada pro mesmo endereço.
 import type { FunnelBoard } from "../types/funnel";
+import { asFolders, type BoardFolder } from "../../shared/boardFolders";
 import type { RemoteSummary, Tombstone } from "./cloudSync";
 
 export type CloudProbe =
@@ -55,6 +56,31 @@ export async function deleteCloudBoard(id: string): Promise<void> {
     credentials: "same-origin",
   });
   if (!res.ok) throw new Error(`Falha ao apagar o funil no servidor (${res.status}).`);
+}
+
+const FOLDERS = "/api/folders";
+
+/** Pastas salvas no servidor (com lápides). null = não deu pra ler. */
+export async function getCloudFolders(): Promise<BoardFolder[] | null> {
+  const res = await fetch(FOLDERS, { cache: "no-store", credentials: "same-origin" });
+  if (!res.ok || !isJson(res)) return null;
+  return asFolders(await res.json());
+}
+
+/** Manda as pastas daqui; o servidor junta com as dele e devolve o resultado. */
+export async function putCloudFolders(
+  folders: readonly BoardFolder[],
+  keepalive = false,
+): Promise<BoardFolder[]> {
+  const res = await fetch(FOLDERS, {
+    method: "PUT",
+    credentials: "same-origin",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ folders }),
+    keepalive,
+  });
+  if (!res.ok || !isJson(res)) throw new Error(`Falha ao salvar as pastas no servidor (${res.status}).`);
+  return asFolders(await res.json()) ?? [...folders];
 }
 
 /** Link do funil em Markdown, pra colar numa LLM que tenha a chave da API. */

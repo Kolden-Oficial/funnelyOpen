@@ -22,6 +22,8 @@ export function App() {
   const theme = useTheme();
   const undoRedo = useUndoRedo();
   const [view, setView] = useState<"home" | "canvas">("home");
+  /** Pasta aberta na tela inicial; continua aberta ao voltar do canvas. */
+  const [homeFolderId, setHomeFolderId] = useState<string | null>(null);
   const focus = useFocusMode(view === "canvas");
   useKeyboardShortcuts();
 
@@ -31,6 +33,8 @@ export function App() {
         folderSync={folderSync}
         cloud={cloud}
         theme={theme}
+        folderId={homeFolderId}
+        onFolderChange={setHomeFolderId}
         onOpen={(boardId) => {
           selectBoard(boardId);
           setView("canvas");

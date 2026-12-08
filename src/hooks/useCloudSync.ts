@@ -4,9 +4,12 @@ import type { FunnelBoard } from "../types/funnel";
 import {
   deleteCloudBoard,
   getCloudBoard,
+  getCloudFolders,
   listCloud,
   putCloudBoard,
+  putCloudFolders,
 } from "../lib/cloudApi";
+import { mergeFolders, type BoardFolder } from "../../shared/boardFolders";
 import { planSync, stripTransient } from "../lib/cloudSync";
 
 /**
@@ -35,6 +38,8 @@ export function useCloudSync() {
   const enabledRef = useRef(false);
   /** updatedAt que o servidor tem de cada funil, até onde a gente sabe nesta sessão. */
   const knownRef = useRef<Map<string, string>>(new Map());
+  /** Lista de pastas como o servidor tem, até onde a gente sabe (JSON, pra comparar). */
+  const foldersKnownRef = useRef<string | null>(null);
   const timerRef = useRef<number | undefined>(undefined);
   const chainRef = useRef<Promise<void>>(Promise.resolve());
   const lastCheckRef = useRef(0);
@@ -74,6 +79,15 @@ export function useCloudSync() {
         await putCloudBoard(stripTransient(b), keepalive);
         known.set(b.id, b.updatedAt);
       }
+
+      const folders = useFunnelStore.getState().folders;
+      if (JSON.stringify(folders) !== foldersKnownRef.current) {
+        const merged = await putCloudFolders(folders, keepalive);
+        foldersKnownRef.current = JSON.stringify(merged);
+        // Junta de novo com o daqui: pasta mexida enquanto a resposta vinha
+        // não pode voltar ao estado antigo.
+        applyFolders(mergeFolders(useFunnelStore.getState().folders, merged));
+      }
     },
     [],
   );
@@ -105,6 +119,13 @@ export function useCloudSync() {
 
           if (pulled.length > 0 || plan.removeLocal.length > 0) {
             applyRemote(pulled, plan.removeLocal);
+          }
+          // Pastas: junta as do servidor com as daqui; o que mudou aqui sobe
+          // no pushChanges logo abaixo.
+          const remoteFolders = await getCloudFolders();
+          if (remoteFolders) {
+            foldersKnownRef.current = JSON.stringify(remoteFolders);
+            applyFolders(mergeFolders(useFunnelStore.getState().folders, remoteFolders));
           }
           await pushChanges();
           done();
@@ -142,7 +163,8 @@ export function useCloudSync() {
   useEffect(
     () =>
       useFunnelStore.subscribe((s, prev) => {
-        if (!enabledRef.current || s.boards === prev.boards) return;
+        if (!enabledRef.current) return;
+        if (s.boards === prev.boards && s.folders === prev.folders) return;
         window.clearTimeout(timerRef.current);
         timerRef.current = window.setTimeout(() => void flush(), PUSH_DEBOUNCE_MS);
       }),
@@ -171,6 +193,13 @@ export function useCloudSync() {
   }, [flush, sync]);
 
   return { status, lastSyncedAt, error, syncNow: sync };
+}
+
+/** Adota a lista de pastas juntada, se ela mudou algo. */
+function applyFolders(folders: BoardFolder[]) {
+  const current = useFunnelStore.getState().folders;
+  if (JSON.stringify(current) === JSON.stringify(folders)) return;
+  useFunnelStore.setState({ folders });
 }
 
 /** Põe na store o que veio do servidor, sem virar passo de desfazer. */

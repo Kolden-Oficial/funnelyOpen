@@ -4,9 +4,18 @@
 // do navegador. Funil que só sumiu da lista nunca é apagado do navegador.
 import { del, get, list, put } from "@vercel/blob";
 import type { BoardStore, ToolBoard } from "../../shared/boardTools.js";
+import {
+  asFolders,
+  folderLabel,
+  liveFolders,
+  mergeFolders,
+  type BoardFolder,
+} from "../../shared/boardFolders.js";
 
 const BOARDS = "funnely/boards/";
 const DELETED = "funnely/deleted/";
+/** Lista de pastas da tela inicial, com as lápides (ver shared/boardFolders.ts). */
+const FOLDERS = "funnely/folders.json";
 const FILE_VERSION = 2;
 
 interface FunnelFile {
@@ -95,7 +104,48 @@ export async function deleteBoard(id: string): Promise<boolean> {
   return existed;
 }
 
-export const blobStore: BoardStore = { listBoards, readBoard, writeBoard, deleteBoard };
+export async function readFolders(): Promise<BoardFolder[]> {
+  const result = await get(FOLDERS, { access: "private", useCache: false });
+  if (!result || result.statusCode !== 200) return [];
+  try {
+    return asFolders(JSON.parse(await new Response(result.stream).text())) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Junta as pastas que chegaram com as que já estão salvas (vence a edição mais
+ * nova de cada uma) e grava. Devolve a lista juntada, que o app adota.
+ */
+export async function saveFolders(incoming: readonly BoardFolder[]): Promise<BoardFolder[]> {
+  const merged = mergeFolders(await readFolders(), incoming);
+  await put(FOLDERS, JSON.stringify({ folders: merged }), {
+    access: "private",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "application/json",
+  });
+  return merged;
+}
+
+export async function folderLabels(): Promise<Record<string, string>> {
+  const folders = await readFolders();
+  const labels: Record<string, string> = {};
+  for (const f of liveFolders(folders)) {
+    const label = folderLabel(f.id, folders);
+    if (label) labels[f.id] = label;
+  }
+  return labels;
+}
+
+export const blobStore: BoardStore = {
+  listBoards,
+  readBoard,
+  writeBoard,
+  deleteBoard,
+  folderLabels,
+};
 
 /** Formato mínimo pra aceitar um funil vindo do app ou de um agente. */
 export function asBoard(value: unknown, id: string): ToolBoard | null {
@@ -112,5 +162,6 @@ export function asBoard(value: unknown, id: string): ToolBoard | null {
     nodes: b.nodes,
     edges: b.edges,
     viewport: b.viewport ?? null,
+    ...(typeof b.folderId === "string" && b.folderId ? { folderId: b.folderId } : {}),
   };
 }

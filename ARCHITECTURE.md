@@ -57,6 +57,15 @@ Pra um funil existir fora do navegador e uma LLM conseguir ler o fluxo:
 - Regra de exclusão: funil só sai do navegador quando há lápide mais nova
   que a última edição local. Funil que só não aparece na lista é mandado de
   volta pro servidor. Regras puras e testadas em `src/lib/cloudSync.ts`.
+- Pastas da tela inicial (projetos, com subpastas): cada funil guarda o
+  `folderId`; a lista de pastas é um arquivo só, `funnely/folders.json`, em
+  `api/folders` (GET; PUT junta com o salvo e devolve o resultado). Pasta
+  apagada fica na lista com `deletedAt` (lápide) e, por id, vence a versão
+  com `updatedAt` mais novo. Funil cuja pasta sumiu aparece na raiz, nunca
+  escondido. Regras em `shared/boardFolders.ts`. O `list_boards` do MCP
+  remoto e o `GET /api/boards` trazem a pasta de cada funil
+  ("Cliente / Campanha"). Excluir uma pasta apaga os funis de dentro (cada
+  um com sua lápide de funil).
 - Os arquivos de `shared/` e `api/_lib/auth.ts` não têm import relativo: o
   Vite, o Node puro do MCP local e as funções da Vercel pedem extensões de
   import diferentes. O que eles precisam chega por parâmetro.

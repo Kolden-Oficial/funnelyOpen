@@ -66,6 +66,8 @@ export interface FunnelBoard {
   nodes: FunnelNode[];
   edges: Edge[];
   viewport: Viewport | null;
+  /** Pasta da tela inicial (ver shared/boardFolders.ts); sem pasta = na raiz. */
+  folderId?: string | null;
 }
 
 /** Versão do arquivo exportado. A 2 trouxe áreas e notas; a 1 (só etapas) continua sendo lida. */
