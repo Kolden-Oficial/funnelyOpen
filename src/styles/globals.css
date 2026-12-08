@@ -164,6 +164,23 @@ button {
   display: none;
 }
 
+/* Guias de alinhamento ao arrastar (ver lib/helperLines.ts). */
+.canvas__guides {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.canvas__guides line {
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+
 .canvas__fullscreen-hint {
   padding: 8px 14px;
   border-radius: 999px;

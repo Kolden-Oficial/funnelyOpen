@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, type DragEvent, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type RefObject } from "react";
 import {
   Background,
   BackgroundVariant,
@@ -12,6 +12,8 @@ import {
   useStore,
   MarkerType,
   SelectionMode,
+  ViewportPortal,
+  type NodeChange,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Frame, LayoutGrid, Maximize, StickyNote } from "lucide-react";
@@ -22,13 +24,17 @@ import { DRAG_MIME, type DragPayload } from "./Palette";
 import { childrenMap, hiddenCounts, hiddenNodeIds } from "../lib/collapse";
 import { AREA_DEFAULT_SIZE } from "../lib/areas";
 import { Legend } from "./Legend";
-import { isArea, isStep } from "../types/funnel";
+import { isArea, isStep, type FunnelNode } from "../types/funnel";
+import { snapToGuides, type GuideBox, type GuideLine } from "../lib/helperLines";
 
 /**
  * Áreas ficam atrás de tudo, inclusive das setas. Mesmo selecionada (o React
  * Flow soma 1000 ao z-index) continua abaixo das etapas.
  */
 const AREA_Z = -2000;
+
+/** Distância, em pixels de tela, a partir da qual a etapa gruda na guia. */
+const SNAP_PX = 6;
 
 const defaultEdgeOptions = {
   type: "smoothstep" as const,
@@ -56,7 +62,13 @@ function CanvasInner({ wrapperRef, presenting, onTogglePresentation }: CanvasPro
   const addArea = useFunnelStore((s) => s.addArea);
   const addNote = useFunnelStore((s) => s.addNote);
   const setViewport = useFunnelStore((s) => s.setViewport);
-  const { screenToFlowPosition, fitView, getViewport, setViewport: moveViewport } = useReactFlow();
+  const {
+    screenToFlowPosition,
+    fitView,
+    getViewport,
+    getInternalNode,
+    setViewport: moveViewport,
+  } = useReactFlow();
 
   // Entrando na tela cheia: guarda onde a pessoa estava. Saindo: volta pra lá.
   const viewportBeforeRef = useRef<Viewport | null>(null);
@@ -144,6 +156,91 @@ function CanvasInner({ wrapperRef, presenting, onTogglePresentation }: CanvasPro
     [board.edges, selectedEdgeId, hidden],
   );
 
+  // Guias de alinhamento: arrastando uma etapa sozinha, ela gruda no centro
+  // de outra etapa visível e aparece a linha. Segurar Alt solta.
+  const [guides, setGuides] = useState<GuideLine[]>([]);
+  const draggingRef = useRef(false);
+  const altRef = useRef(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      altRef.current = e.altKey;
+      // Sem isso o Chrome no Windows joga o foco pro menu ao soltar o Alt.
+      if (e.key === "Alt" && draggingRef.current) e.preventDefault();
+    };
+    const onPointer = (e: PointerEvent) => {
+      altRef.current = e.altKey;
+    };
+    const onBlur = () => {
+      altRef.current = false;
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKey);
+    window.addEventListener("pointermove", onPointer, true);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKey);
+      window.removeEventListener("pointermove", onPointer, true);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, []);
+
+  /** Etapa como a guia enxerga, com a altura da alça medida pelo React Flow. */
+  const guideBox = useCallback(
+    (id: string, position?: { x: number; y: number }): GuideBox | null => {
+      const n = getInternalNode(id);
+      if (!n) return null;
+      const width = n.measured.width ?? 0;
+      const height = n.measured.height ?? 0;
+      const handle = n.internals.handleBounds?.source?.[0] ?? n.internals.handleBounds?.target?.[0];
+      return {
+        id,
+        x: position?.x ?? n.position.x,
+        y: position?.y ?? n.position.y,
+        width,
+        height,
+        anchorY: handle ? handle.y + handle.height / 2 : height / 2,
+      };
+    },
+    [getInternalNode],
+  );
+
+  const handleNodesChange = useCallback(
+    (changes: NodeChange<FunnelNode>[]) => {
+      const moves = changes.filter((c) => c.type === "position" && c.position);
+      const move = moves.length === 1 ? moves[0] : undefined;
+      if (!draggingRef.current || !move || move.type !== "position" || !move.position) {
+        if (moves.length > 0) setGuides([]);
+        onNodesChange(changes);
+        return;
+      }
+      const dragged = steps.find((n) => n.id === move.id);
+      const box = dragged && !altRef.current ? guideBox(move.id, move.position) : null;
+      if (!box) {
+        setGuides([]);
+        onNodesChange(changes);
+        return;
+      }
+      // Só etapas que estão na tela entram: grudar em algo fora de vista confunde.
+      const { x: vx, y: vy, zoom } = getViewport();
+      const left = -vx / zoom;
+      const top = -vy / zoom;
+      const right = left + flowWidth / zoom;
+      const bottom = top + flowHeight / zoom;
+      const others: GuideBox[] = [];
+      for (const n of steps) {
+        if (n.id === move.id || hidden.has(n.id)) continue;
+        const b = guideBox(n.id);
+        if (!b || b.x > right || b.x + b.width < left || b.y > bottom || b.y + b.height < top) continue;
+        others.push(b);
+      }
+      const snap = snapToGuides(box, others, SNAP_PX / zoom);
+      setGuides(move.dragging ? snap.lines : []);
+      onNodesChange(changes.map((c) => (c === move ? { ...move, position: snap.position } : c)));
+    },
+    [onNodesChange, steps, hidden, guideBox, getViewport, flowWidth, flowHeight],
+  );
+
   const onDrop = useCallback(
     (e: DragEvent) => {
       e.preventDefault();
@@ -177,7 +274,14 @@ function CanvasInner({ wrapperRef, presenting, onTogglePresentation }: CanvasPro
         nodeTypes={nodeTypes}
         defaultEdgeOptions={defaultEdgeOptions}
         {...(board.viewport ? { defaultViewport: board.viewport } : {})}
-        onNodesChange={onNodesChange}
+        onNodesChange={handleNodesChange}
+        onNodeDragStart={() => {
+          draggingRef.current = true;
+        }}
+        onNodeDragStop={() => {
+          draggingRef.current = false;
+          setGuides([]);
+        }}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onMoveEnd={(_, viewport) => setViewport(viewport)}
@@ -196,6 +300,19 @@ function CanvasInner({ wrapperRef, presenting, onTogglePresentation }: CanvasPro
         proOptions={{ hideAttribution: true }}
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.4} color="var(--border)" />
+        {guides.length > 0 && (
+          <ViewportPortal>
+            <svg className="canvas__guides" width={1} height={1} aria-hidden>
+              {guides.map((g) =>
+                g.orientation === "horizontal" ? (
+                  <line key={`h${g.at}`} x1={g.from} x2={g.to} y1={g.at} y2={g.at} />
+                ) : (
+                  <line key={`v${g.at}`} x1={g.at} x2={g.at} y1={g.from} y2={g.to} />
+                ),
+              )}
+            </svg>
+          </ViewportPortal>
+        )}
         {presenting ? (
           // Some sozinho depois de 2,5s (animação no CSS).
           <Panel position="top-center" className="canvas__fullscreen-hint">

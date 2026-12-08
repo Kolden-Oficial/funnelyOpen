@@ -61,6 +61,7 @@ cliente, arrastando etapas.
 - **Tema claro/escuro/sistema**, persistido.
 - **Modo foco** — esconde a paleta e o painel da direita (botões na barra ou tecla `\`)
   e **tela cheia** de verdade só com o funil centralizado (botão, tecla `F`; Esc sai).
+- **Guias de alinhamento** — arrastando uma etapa, ela gruda no centro de outra (na altura da seta) e aparece uma linha tracejada; segurar Alt solta
 - **Server MCP** (`npm run mcp`) — deixa um agente de IA criar e editar
   funil por conta própria, via uma pasta em disco compartilhada com o app
   (sincronizada no navegador via File System Access API).
