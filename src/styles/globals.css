@@ -132,6 +132,69 @@ button {
   }
 }
 
+/* Modo foco: painéis recolhidos (useFocusMode). O canvas ocupa o espaço. */
+.app.app--no-palette > .palette,
+.app.app--no-inspector > .inspector {
+  display: none;
+}
+
+@media (min-width: 861px) {
+  /* :not(presenting) pra tela cheia ganhar mesmo com painéis já recolhidos. */
+  .app.app--no-palette:not(.app--presenting) {
+    grid-template-columns: 0 1fr 280px;
+  }
+  .app.app--no-inspector:not(.app--presenting) {
+    grid-template-columns: 292px 1fr 0;
+  }
+  .app.app--no-palette.app--no-inspector:not(.app--presenting) {
+    grid-template-columns: 0 1fr 0;
+  }
+}
+
+/* Tela cheia: só o canvas, sem barra nem painéis. */
+.app.app--presenting {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  grid-template-areas: "canvas";
+}
+
+.app.app--presenting > .toolbar,
+.app.app--presenting > .palette,
+.app.app--presenting > .inspector {
+  display: none;
+}
+
+.canvas__fullscreen-hint {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+  pointer-events: none;
+  animation: fullscreen-hint 2.5s ease forwards;
+}
+
+@keyframes fullscreen-hint {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.toolbar__group {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.toolbar__btn.active {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
 /* ---------- Toolbar ---------- */
 
 .toolbar {

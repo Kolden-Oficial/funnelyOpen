@@ -59,6 +59,8 @@ cliente, arrastando etapas.
   (manda pro cliente). O `.json` sai na versão 2 (com áreas e notas); arquivos
   da versão 1 continuam abrindo.
 - **Tema claro/escuro/sistema**, persistido.
+- **Modo foco** — esconde a paleta e o painel da direita (botões na barra ou tecla `\`)
+  e **tela cheia** de verdade só com o funil centralizado (botão, tecla `F`; Esc sai).
 - **Server MCP** (`npm run mcp`) — deixa um agente de IA criar e editar
   funil por conta própria, via uma pasta em disco compartilhada com o app
   (sincronizada no navegador via File System Access API).

@@ -1,18 +1,21 @@
-import { useCallback, useMemo, type DragEvent, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, type DragEvent, type RefObject } from "react";
 import {
   Background,
   BackgroundVariant,
+  ControlButton,
   Controls,
   MiniMap,
   Panel,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
+  useStore,
   MarkerType,
   SelectionMode,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { Frame, LayoutGrid, StickyNote } from "lucide-react";
+import { Frame, LayoutGrid, Maximize, StickyNote } from "lucide-react";
+import type { Viewport } from "@xyflow/react";
 import { useFunnelStore } from "../store/funnelStore";
 import { nodeTypes } from "./nodes/nodeTypes";
 import { DRAG_MIME, type DragPayload } from "./Palette";
@@ -33,7 +36,14 @@ const defaultEdgeOptions = {
   style: { stroke: "var(--border-strong)", strokeWidth: 1.75 },
 };
 
-function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | null> }) {
+interface CanvasProps {
+  wrapperRef: RefObject<HTMLDivElement | null>;
+  /** Tela cheia: some tudo em volta e o funil fica centralizado. */
+  presenting: boolean;
+  onTogglePresentation: () => void;
+}
+
+function CanvasInner({ wrapperRef, presenting, onTogglePresentation }: CanvasProps) {
   const board = useFunnelStore((s) => s.currentBoard());
   const selectedEdgeId = useFunnelStore((s) => s.selectedEdgeId);
   const selectedNodeIds = useFunnelStore((s) => s.selectedNodeIds);
@@ -46,7 +56,34 @@ function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | nu
   const addArea = useFunnelStore((s) => s.addArea);
   const addNote = useFunnelStore((s) => s.addNote);
   const setViewport = useFunnelStore((s) => s.setViewport);
-  const { screenToFlowPosition, fitView } = useReactFlow();
+  const { screenToFlowPosition, fitView, getViewport, setViewport: moveViewport } = useReactFlow();
+
+  // Entrando na tela cheia: guarda onde a pessoa estava. Saindo: volta pra lá.
+  const viewportBeforeRef = useRef<Viewport | null>(null);
+  useEffect(() => {
+    if (presenting) {
+      viewportBeforeRef.current = getViewport();
+      return;
+    }
+    const before = viewportBeforeRef.current;
+    if (!before) return;
+    viewportBeforeRef.current = null;
+    const timer = window.setTimeout(() => void moveViewport(before, { duration: 250 }), 50);
+    return () => window.clearTimeout(timer);
+  }, [presenting, getViewport, moveViewport]);
+
+  // Na tela cheia, enquadra o funil no centro sempre que o tamanho do canvas
+  // muda (o navegador entra na tela cheia em etapas). Lê o tamanho que o React
+  // Flow já conhece: enquadrar antes disso deixava o funil fora do centro.
+  const flowWidth = useStore((s) => s.width);
+  const flowHeight = useStore((s) => s.height);
+  useEffect(() => {
+    if (!presenting) return;
+    const frame = window.requestAnimationFrame(
+      () => void fitView({ padding: 0.08, duration: 300 }),
+    );
+    return () => window.cancelAnimationFrame(frame);
+  }, [presenting, flowWidth, flowHeight, fitView]);
 
   // A seleção vem da store; o React Flow só recebe o reflexo dela, assim
   // arrastar uma etapa selecionada leva todas as outras selecionadas junto.
@@ -159,61 +196,74 @@ function CanvasInner({ wrapperRef }: { wrapperRef: RefObject<HTMLDivElement | nu
         proOptions={{ hideAttribution: true }}
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.4} color="var(--border)" />
-        <Controls showInteractive={false} />
-        <Panel position="top-left" className="canvas__tools">
-          <button
-            type="button"
-            className="canvas__organize-btn"
-            title="Reorganizar etapas automaticamente"
-            onClick={() => {
-              organizeBoard();
-              window.requestAnimationFrame(() => fitView({ duration: 300 }));
-            }}
-          >
-            <LayoutGrid size={14} />
-            Organizar
-          </button>
-          <button
-            type="button"
-            className="canvas__organize-btn"
-            title="Área com título e cor pra agrupar etapas. Arrastar pelo título leva junto o que está dentro."
-            onClick={() => {
-              const c = viewCenter();
-              addArea({
-                x: c.x - AREA_DEFAULT_SIZE.width / 2,
-                y: c.y - AREA_DEFAULT_SIZE.height / 2,
-              });
-            }}
-          >
-            <Frame size={14} />
-            Área
-          </button>
-          <button
-            type="button"
-            className="canvas__organize-btn"
-            title="Texto solto pra explicar um trecho do fluxo"
-            onClick={() => {
-              const c = viewCenter();
-              addNote({ x: c.x - 60, y: c.y - 16 });
-            }}
-          >
-            <StickyNote size={14} />
-            Nota
-          </button>
-        </Panel>
-        <Legend />
-        <MiniMap
-          pannable
-          zoomable
-          maskColor="color-mix(in srgb, var(--bg) 75%, transparent)"
-          style={{ background: "var(--bg-elevated)", border: "1px solid var(--border)" }}
-        />
+        {presenting ? (
+          // Some sozinho depois de 2,5s (animação no CSS).
+          <Panel position="top-center" className="canvas__fullscreen-hint">
+            Tela cheia. Esc ou F para sair.
+          </Panel>
+        ) : (
+          <>
+            <Controls showInteractive={false}>
+              <ControlButton title="Tela cheia: só o funil, centralizado (F)" onClick={onTogglePresentation}>
+                <Maximize size={12} />
+              </ControlButton>
+            </Controls>
+            <Panel position="top-left" className="canvas__tools">
+              <button
+                type="button"
+                className="canvas__organize-btn"
+                title="Reorganizar etapas automaticamente"
+                onClick={() => {
+                  organizeBoard();
+                  window.requestAnimationFrame(() => fitView({ duration: 300 }));
+                }}
+              >
+                <LayoutGrid size={14} />
+                Organizar
+              </button>
+              <button
+                type="button"
+                className="canvas__organize-btn"
+                title="Área com título e cor pra agrupar etapas. Arrastar pelo título leva junto o que está dentro."
+                onClick={() => {
+                  const c = viewCenter();
+                  addArea({
+                    x: c.x - AREA_DEFAULT_SIZE.width / 2,
+                    y: c.y - AREA_DEFAULT_SIZE.height / 2,
+                  });
+                }}
+              >
+                <Frame size={14} />
+                Área
+              </button>
+              <button
+                type="button"
+                className="canvas__organize-btn"
+                title="Texto solto pra explicar um trecho do fluxo"
+                onClick={() => {
+                  const c = viewCenter();
+                  addNote({ x: c.x - 60, y: c.y - 16 });
+                }}
+              >
+                <StickyNote size={14} />
+                Nota
+              </button>
+            </Panel>
+            <Legend />
+            <MiniMap
+              pannable
+              zoomable
+              maskColor="color-mix(in srgb, var(--bg) 75%, transparent)"
+              style={{ background: "var(--bg-elevated)", border: "1px solid var(--border)" }}
+            />
+          </>
+        )}
       </ReactFlow>
     </div>
   );
 }
 
-export function Canvas(props: { wrapperRef: RefObject<HTMLDivElement | null> }) {
+export function Canvas(props: CanvasProps) {
   return (
     <ReactFlowProvider>
       <CanvasInner {...props} />

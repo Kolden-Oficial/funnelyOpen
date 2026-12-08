@@ -1,6 +1,11 @@
 import { useState, type RefObject } from "react";
 import {
   ArrowLeft,
+  Maximize,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
   Check,
   ClipboardCopy,
   FileJson,
@@ -16,6 +21,7 @@ import { downloadJson, downloadPng } from "../lib/export";
 import type { ThemeChoice, useTheme } from "../hooks/useTheme";
 import type { useUndoRedo } from "../hooks/useUndoRedo";
 import type { useCloudSync } from "../hooks/useCloudSync";
+import type { useFocusMode } from "../hooks/useFocusMode";
 import { boardToMarkdown } from "../../shared/boardMarkdown";
 import { findCatalogItem, type NodeCategory } from "./nodes/catalog";
 import { CloudStatusButton } from "./CloudStatusButton";
@@ -55,12 +61,14 @@ export function Toolbar({
   theme,
   undoRedo,
   cloud,
+  focus,
   onGoHome,
 }: {
   wrapperRef: RefObject<HTMLDivElement | null>;
   theme: ReturnType<typeof useTheme>;
   undoRedo: ReturnType<typeof useUndoRedo>;
   cloud: ReturnType<typeof useCloudSync>;
+  focus: ReturnType<typeof useFocusMode>;
   onGoHome: () => void;
 }) {
   const board = useFunnelStore((s) => s.currentBoard());
@@ -117,7 +125,37 @@ export function Toolbar({
         <Redo2 size={14} />
       </button>
 
+      <div className="toolbar__group" role="group" aria-label="Painéis">
+        <button
+          type="button"
+          className={`toolbar__btn${focus.panels.palette ? "" : " active"}`}
+          title={`${focus.panels.palette ? "Esconder" : "Mostrar"} a paleta de etapas (tecla \\ esconde e mostra os dois painéis)`}
+          aria-pressed={!focus.panels.palette}
+          onClick={focus.togglePalette}
+        >
+          {focus.panels.palette ? <PanelLeftClose size={14} /> : <PanelLeftOpen size={14} />}
+        </button>
+        <button
+          type="button"
+          className={`toolbar__btn${focus.panels.inspector ? "" : " active"}`}
+          title={`${focus.panels.inspector ? "Esconder" : "Mostrar"} o painel de edição da direita`}
+          aria-pressed={!focus.panels.inspector}
+          onClick={focus.toggleInspector}
+        >
+          {focus.panels.inspector ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />}
+        </button>
+      </div>
+
       <span className="toolbar__spacer" />
+
+      <button
+        type="button"
+        className="toolbar__btn"
+        title="Tela cheia: só o funil, centralizado (F). Esc sai."
+        onClick={focus.enterPresentation}
+      >
+        <Maximize size={14} /> Tela cheia
+      </button>
 
       <CloudStatusButton cloud={cloud} compact />
 
